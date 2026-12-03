@@ -25,7 +25,7 @@ function renderContentWithSafeLinks(content: string, linkScans: LinkScan[]) {
   return parts.map((part, idx) => {
     if (!/^https?:\/\//i.test(part)) return <React.Fragment key={idx}>{part}</React.Fragment>;
     const scan = linkScans.find((l) => l.url === part);
-    if (!scan || scan.status === 'SAFE') {
+    if (scan && scan.status === 'SAFE') {
       return (
         <a
           key={idx}
@@ -45,10 +45,10 @@ function renderContentWithSafeLinks(content: string, linkScans: LinkScan[]) {
       <span
         key={idx}
         className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error-container/70 border border-error/50 text-on-error-container font-mono text-label-sm"
-        title={scan.reason}
+        title={scan?.reason ?? 'Unverified URL blocked until scanned'}
       >
         <span className="material-symbols-outlined text-[13px] text-error">link_off</span>
-        <span>[Blocked {scan.status} URL]</span>
+        <span>[Blocked {scan?.status ?? 'UNVERIFIED'} URL]</span>
       </span>
     );
   });

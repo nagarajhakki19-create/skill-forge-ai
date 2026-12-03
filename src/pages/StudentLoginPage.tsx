@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { registrationApi, storage } from '../services/registrationApi';
 import { StitchPageWrapper } from './StitchPageWrapper';
 
@@ -7,6 +8,7 @@ export const StudentLoginPage: React.FC = () => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const { refreshUser } = useAuth();
   const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,6 +45,7 @@ export const StudentLoginPage: React.FC = () => {
         } else {
           localStorage.removeItem('sf_admin_token');
         }
+        await refreshUser();
 
         if (isAdminPortal && res.student.canAccessAdmin) {
           navigate('/admin/overview');
@@ -61,7 +64,7 @@ export const StudentLoginPage: React.FC = () => {
     // Capture phase ensures our real backend auth runs instead of Stitch's mock timeout
     container.addEventListener('submit', handleSubmit, true);
     return () => container.removeEventListener('submit', handleSubmit, true);
-  }, [navigate, location.pathname]);
+  }, [navigate, location.pathname, refreshUser]);
 
   return (
     <div ref={wrapperRef} className="relative">

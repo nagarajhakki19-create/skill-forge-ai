@@ -4,6 +4,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { NeuralBackground } from '../components/ui/NeuralBackground';
+import { useAuth } from '../context/AuthContext';
 import {
   AssessmentItem,
   RegistrationSession,
@@ -13,6 +14,7 @@ import {
 
 export const MandatoryAssessmentPage: React.FC = () => {
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
   const [session, setSession] = useState<RegistrationSession | null>(null);
   const [assessments, setAssessments] = useState<AssessmentItem[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -208,6 +210,7 @@ export const MandatoryAssessmentPage: React.FC = () => {
       const res = await registrationApi.completeRegistration(session.id);
       storage.setAuthToken(res.token);
       storage.clearRegSessionId();
+      await refreshUser();
       navigate('/student/dashboard');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Could not finalize registration.');

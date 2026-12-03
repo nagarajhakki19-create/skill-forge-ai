@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { MISSING_SCREENS, STITCH_ROUTES } from '../../routes/routes';
 import { Badge } from '../ui/Badge';
 import { InputField } from '../ui/InputField';
@@ -9,6 +10,7 @@ export const RouteNavigatorModal: React.FC = () => {
   const [query, setQuery] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const currentRoute = STITCH_ROUTES.find((r) => r.path === location.pathname);
 
@@ -56,32 +58,49 @@ export const RouteNavigatorModal: React.FC = () => {
           >
             <div className="p-5 border-b border-outline-variant flex items-center justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 flex-wrap">
                   <h2 className="font-headline text-headline-md text-on-surface">
                     SkillForge AI — All Integrated Screens
                   </h2>
-                  <Badge variant="secondary" dot>
-                    Prototype / Mock Data
-                  </Badge>
+                  {user ? (
+                    <Badge variant="success" dot>
+                      {user.name} ({user.role})
+                    </Badge>
+                  ) : (
+                    <Badge variant="neutral" dot>
+                      Guest · Not Signed In
+                    </Badge>
+                  )}
                 </div>
                 <p className="font-body text-body-sm text-on-surface-variant mt-1">
-                  {STITCH_ROUTES.length} Stitch-exported screens wired to React Router. No backend connected yet.
+                  {STITCH_ROUTES.length} Stitch screens wired with session-backed authentication &amp; RBAC.
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    localStorage.removeItem('sf_auth_token');
-                    localStorage.removeItem('sf_admin_token');
-                    localStorage.removeItem('sf_reg_session_id');
-                    setOpen(false);
-                    navigate('/login');
-                  }}
-                  className="px-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:border-error text-on-surface-variant hover:text-on-error-container font-label text-label-sm"
-                >
-                  Logout / Reset Session
-                </button>
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await logout();
+                      setOpen(false);
+                      navigate('/login');
+                    }}
+                    className="px-3 py-1.5 rounded bg-error-container border border-error/40 text-on-error-container font-label text-label-sm hover:opacity-90"
+                  >
+                    Sign Out
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      navigate('/login');
+                    }}
+                    className="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-electric-violet"
+                  >
+                    Sign In
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setOpen(false)}

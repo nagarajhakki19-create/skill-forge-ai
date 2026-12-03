@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { resolveLegacyHref } from '../../routes/routes';
 
 export interface StitchScreenData {
@@ -14,9 +15,17 @@ interface StitchScreenRendererProps {
   screen: StitchScreenData;
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SF';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export const StitchScreenRenderer: React.FC<StitchScreenRendererProps> = ({ screen }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     document.title = screen.title || 'SkillForge AI';
@@ -29,6 +38,25 @@ export const StitchScreenRenderer: React.FC<StitchScreenRendererProps> = ({ scre
 
     // Set HTML content directly so DOM nodes are fresh for inline scripts
     container.innerHTML = screen.bodyHtml;
+
+    // Hydrate authenticated user identity into preserved Stitch header/welcome slots
+    if (user) {
+      const userMenuBtn = container.querySelector('#user-menu-btn');
+      if (userMenuBtn) {
+        const avatarEl = userMenuBtn.querySelector('div');
+        const nameEl = userMenuBtn.querySelector('span.hidden, span.font-label');
+        if (avatarEl && avatarEl.textContent && avatarEl.textContent.trim().length <= 3) {
+          avatarEl.textContent = getInitials(user.name);
+        }
+        if (nameEl) {
+          nameEl.textContent = user.name;
+        }
+      }
+      const welcomeHeading = container.querySelector('h1');
+      if (welcomeHeading && welcomeHeading.textContent?.startsWith('Welcome back,')) {
+        welcomeHeading.textContent = `Welcome back, ${user.name}`;
+      }
+    }
 
     // Fallback for any external images that fail to load
     const imgs = container.querySelectorAll('img');
@@ -55,7 +83,7 @@ export const StitchScreenRenderer: React.FC<StitchScreenRendererProps> = ({ scre
       }
     }
 
-    // Intercept internal link clicks for SPA routing
+    // Intercept internal link clicks for SPA routing and real logout
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a');
@@ -63,6 +91,21 @@ export const StitchScreenRenderer: React.FC<StitchScreenRendererProps> = ({ scre
 
       const href = anchor.getAttribute('href');
       if (!href) return;
+
+      const labelText = (anchor.textContent ?? '').trim().toLowerCase();
+      const ariaLabel = (anchor.getAttribute('aria-label') ?? '').trim().toLowerCase();
+      if (
+        labelText === 'sign out' ||
+        labelText === 'logout' ||
+        ariaLabel === 'logout' ||
+        anchor.hasAttribute('data-logout')
+      ) {
+        e.preventDefault();
+        logout().finally(() => {
+          navigate('/login', { replace: true });
+        });
+        return;
+      }
 
       // External links, mailto, tel
       if (/^(https?:|mailto:|tel:)/i.test(href)) return;
@@ -102,7 +145,7 @@ export const StitchScreenRenderer: React.FC<StitchScreenRendererProps> = ({ scre
       scriptElements.forEach((s) => s.remove());
       container.innerHTML = '';
     };
-  }, [screen, navigate]);
+  }, [screen, navigate, user, logout]);
 
   return (
     <>

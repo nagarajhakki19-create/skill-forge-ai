@@ -1,6 +1,5 @@
 node_modules/
 dist/
-server/*.db*
 .env
 .env.local
 .env.*.local

@@ -1,0 +1,506 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  name               String
+  email              String   @unique
+  passwordHash       String
+  role               Role     @default(STUDENT)
+  registrationStatus String   @default("COMPLETED") // DRAFT | ASSESSMENT_PENDING | ASSESSMENT_IN_PROGRESS | ASSESSMENT_COMPLETED | COMPLETED
+  academicYear       String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  profile           Profile?
+  userSkills        UserSkill[]
+  learningGoals     LearningGoal[]
+  portfolioProjects PortfolioProject[]
+  achievements      Achievement[]
+  sessions          Session[]
+  matchPreference   MatchPreference?
+  feedbackGiven     MatchFeedback[]    @relation("FeedbackGiver")
+  feedbackReceived  MatchFeedback[]    @relation("FeedbackTarget")
+  interactionsOut   MatchInteraction[] @relation("InteractionActor")
+  interactionsIn    MatchInteraction[] @relation("InteractionTarget")
+  sentExchanges     SkillExchange[]    @relation("ExchangeRequester")
+  receivedExchanges SkillExchange[]    @relation("ExchangeRecipient")
+  sentConnections   Connection[]       @relation("ConnectionRequester")
+  recvConnections   Connection[]       @relation("ConnectionReceiver")
+  menteeMentorships Mentorship[]       @relation("MentorshipMentee")
+  mentorMentorships Mentorship[]       @relation("MentorshipMentor")
+  mentorshipGoals   MentorshipGoal[]
+  conversations     ConversationParticipant[]
+  messagesSent      Message[]
+  blocksInitiated   UserBlock[]        @relation("UserBlocker")
+  blocksReceived    UserBlock[]        @relation("UserBlocked")
+  reportsFiled         MessageReport[]       @relation("ReportReporter")
+  reportsAgainst       MessageReport[]       @relation("ReportTarget")
+  registrationSessions RegistrationSession[]
+  reportedIncidents    ModerationIncident[]  @relation("IncidentReporter")
+  incidentsAgainst     ModerationIncident[]  @relation("IncidentTarget")
+  reviewedIncidents    ModerationIncident[]  @relation("IncidentReviewer")
+  moderationAuditLogs  ModerationAuditLog[]
+  restrictionsReceived UserRestriction[]     @relation("RestrictionTarget")
+  restrictionsIssued   UserRestriction[]     @relation("RestrictionIssuer")
+
+  @@index([role])
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  csrfToken String
+  userId    String
+  userAgent String?
+  ipAddress String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model Profile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  college           String
+  department        String
+  bio               String?
+  interests         String   @default("[]")
+  profileVisibility String   @default("PUBLIC") // PUBLIC | CONNECTIONS_ONLY | PRIVATE
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([college, department])
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  category    String
+  description String?
+  createdAt   DateTime @default(now())
+
+  userSkills            UserSkill[]
+  learningGoals         LearningGoal[]
+  offeredInExchanges    SkillExchange[] @relation("OfferedSkill")
+  requestedInExchanges  SkillExchange[] @relation("RequestedSkill")
+
+  @@index([category])
+}
+
+model UserSkill {
+  id               String   @id @default(cuid())
+  userId           String
+  skillId          String
+  proficiencyLevel String   @default("INTERMEDIATE") // BEGINNER | INTERMEDIATE | ADVANCED
+  skillType        String   @default("KNOWN") // KNOWN | LEARNING
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skillId])
+  @@index([skillId])
+  @@index([userId, skillType])
+}
+
+model LearningGoal {
+  id          String   @id @default(cuid())
+  userId      String
+  skillId     String
+  targetLevel String   @default("INTERMEDIATE") // BEGINNER | INTERMEDIATE | ADVANCED
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skillId])
+  @@index([userId])
+  @@index([skillId])
+}
+
+model PortfolioProject {
+  id            String   @id @default(cuid())
+  userId        String
+  title         String
+  description   String
+  technologies  String   @default("[]") // JSON array of technology strings
+  projectUrl    String?
+  repositoryUrl String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Achievement {
+  id                 String   @id @default(cuid())
+  userId             String
+  title              String
+  description        String
+  achievementType    String   // HACKATHON | CERTIFICATION | COMPETITION | PUBLICATION | MILESTONE
+  evidenceUrl        String?
+  verificationStatus String   @default("SELF_REPORTED") // Never auto-marked INSTITUTION_VERIFIED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model MatchPreference {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  isDiscoverable      Boolean  @default(true)
+  preferredCategories String   @default("[]") // JSON array e.g. ["AI & Data", "Frontend"]
+  openToMentoring     Boolean  @default(false)
+  mentoringTopics     String   @default("[]") // JSON array of mentoring topics
+  preferredColleges   String   @default("[]") // JSON array
+  minMatchScore       Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([isDiscoverable, openToMentoring])
+}
+
+model MatchFeedback {
+  id            String   @id @default(cuid())
+  userId        String
+  targetUserId  String
+  matchCategory String   // SKILL_LEARNING | SKILL_EXCHANGE | PROJECT_COLLABORATION | MENTOR | SIMILAR_INTEREST
+  helpful       Boolean
+  rating        Int?
+  reason        String?
+  computedScore Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user       User @relation("FeedbackGiver", fields: [userId], references: [id], onDelete: Cascade)
+  targetUser User @relation("FeedbackTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetUserId, matchCategory])
+  @@index([targetUserId])
+}
+
+model MatchInteraction {
+  id            String   @id @default(cuid())
+  userId        String
+  targetUserId  String
+  status        String   // VIEWED | SAVED | REQUESTED | DISMISSED | BLOCKED
+  matchCategory String   @default("ALL")
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user       User @relation("InteractionActor", fields: [userId], references: [id], onDelete: Cascade)
+  targetUser User @relation("InteractionTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetUserId])
+  @@index([userId, status])
+  @@index([targetUserId, status])
+}
+
+model SkillExchange {
+  id               String    @id @default(cuid())
+  requesterId      String
+  recipientId      String
+  offeredSkillId   String
+  requestedSkillId String
+  sessionFormat    String    @default("ONLINE") // ONLINE | IN_PERSON | ASYNC
+  message          String?
+  status           String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | CANCELLED | COMPLETED
+  respondedAt      DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  requester      User  @relation("ExchangeRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient      User  @relation("ExchangeRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  offeredSkill   Skill @relation("OfferedSkill", fields: [offeredSkillId], references: [id])
+  requestedSkill Skill @relation("RequestedSkill", fields: [requestedSkillId], references: [id])
+
+  @@index([requesterId, status])
+  @@index([recipientId, status])
+  @@index([requesterId, recipientId, offeredSkillId, requestedSkillId])
+}
+
+model Connection {
+  id          String    @id @default(cuid())
+  requesterId String
+  receiverId  String
+  message     String?
+  status      String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | CANCELLED
+  respondedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  requester User @relation("ConnectionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver  User @relation("ConnectionReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([requesterId, receiverId])
+  @@index([receiverId, status])
+  @@index([requesterId, status])
+}
+
+model Mentorship {
+  id              String    @id @default(cuid())
+  menteeId        String
+  mentorId        String
+  topic           String
+  learningSummary String
+  preferredMethod String    @default("ONLINE_CALL") // ONLINE_CALL | ASYNC_REVIEW | IN_PERSON
+  status          String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | ACTIVE | COMPLETED | CANCELLED
+  mentorFeedback  String?
+  availability    String?
+  respondedAt     DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  mentee User             @relation("MentorshipMentee", fields: [menteeId], references: [id], onDelete: Cascade)
+  mentor User             @relation("MentorshipMentor", fields: [mentorId], references: [id], onDelete: Cascade)
+  goals  MentorshipGoal[]
+
+  @@index([menteeId, status])
+  @@index([mentorId, status])
+}
+
+model MentorshipGoal {
+  id           String   @id @default(cuid())
+  mentorshipId String
+  authorId     String
+  title        String
+  description  String?
+  status       String   @default("PENDING") // PENDING | IN_PROGRESS | COMPLETED
+  progressNote String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  mentorship Mentorship @relation(fields: [mentorshipId], references: [id], onDelete: Cascade)
+  author     User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([mentorshipId])
+}
+
+model Conversation {
+  id               String    @id @default(cuid())
+  relationshipType String    @default("CONNECTION") // CONNECTION | MENTORSHIP | SKILL_EXCHANGE
+  connectionId     String?
+  mentorshipId     String?
+  lastMessageAt    DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  participants        ConversationParticipant[]
+  messages            Message[]
+  reports             MessageReport[]
+  moderationIncidents ModerationIncident[]
+
+  @@index([lastMessageAt])
+}
+
+model ConversationParticipant {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  lastReadAt     DateTime?
+  joinedAt       DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id               String   @id @default(cuid())
+  conversationId   String
+  senderId         String
+  body             String
+  moderationStatus String   @default("SAFE") // SAFE | WARNING | BLOCKED | PENDING_REVIEW
+  moderationReason String?
+  delivered        Boolean  @default(true)
+  linkScansJson    String   @default("[]")
+  attachmentJson   String?
+  clientNonce      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  conversation Conversation         @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User                 @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  reports      MessageReport[]
+  incidents    ModerationIncident[]
+
+  @@index([conversationId, createdAt])
+  @@index([moderationStatus])
+}
+
+model UserBlock {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  blocker User @relation("UserBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("UserBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model MessageReport {
+  id             String   @id @default(cuid())
+  reporterId     String
+  reportedUserId String?
+  conversationId String?
+  messageId      String?
+  reason         String
+  details        String?
+  status         String   @default("OPEN") // OPEN | REVIEWED | DISMISSED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  reporter     User          @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUser User?         @relation("ReportTarget", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  message      Message?      @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([reporterId])
+}
+
+model RegistrationSession {
+  id              String   @id @default(cuid())
+  fullName        String
+  email           String
+  passwordHash    String
+  college         String
+  department      String
+  academicYear    String
+  knownSkills     String   @default("[]")
+  learningGoals   String   @default("[]")
+  questionCount   Int      @default(10)
+  status          String   @default("ASSESSMENT_PENDING") // DRAFT | ASSESSMENT_PENDING | ASSESSMENT_IN_PROGRESS | ASSESSMENT_COMPLETED | COMPLETED
+  cameraRequired  Boolean  @default(true)
+  cameraStatus    String   @default("PENDING") // PENDING | GRANTED | DENIED_ALTERNATIVE | UNAVAILABLE_ALTERNATIVE
+  termsAccepted   Boolean  @default(true)
+  activatedUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  assessments   RegistrationAssessment[]
+  activatedUser User?                    @relation(fields: [activatedUserId], references: [id], onDelete: SetNull)
+
+  @@index([email])
+  @@index([status])
+}
+
+model RegistrationAssessment {
+  id             String    @id @default(cuid())
+  sessionId      String
+  domain         String
+  assessmentType String    // KNOWN_SKILL | LEARNING_GOAL_BASELINE
+  questionCount  Int
+  status         String    @default("PENDING") // PENDING | IN_PROGRESS | SUBMITTED
+  questionsJson  String
+  answersJson    String    @default("{}")
+  score          Int?
+  maxScore       Int
+  percentage     Float?
+  submittedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  session RegistrationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, domain, assessmentType])
+  @@index([sessionId])
+}
+
+model ModerationIncident {
+  id              String    @id @default(cuid())
+  messageId       String?
+  conversationId  String
+  reporterId      String?
+  reportedUserId  String
+  category        String    // HARASSMENT | THREAT | SPAM | MALICIOUS_LINK | QUARANTINED_FILE | USER_REPORT | PII
+  severity        String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  status          String    @default("OPEN") // OPEN | APPEALED | RELEASED | CONFIRMED_BLOCK
+  evidencePreview String
+  appealNote      String?
+  reviewedById    String?
+  reviewNotes     String?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  message      Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  reporter     User?        @relation("IncidentReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  reportedUser User         @relation("IncidentTarget", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  reviewedBy   User?        @relation("IncidentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, severity])
+  @@index([conversationId])
+  @@index([reportedUserId])
+}
+
+model ModerationAuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  actorRole String
+  action    String
+  targetId  String
+  details   String
+  createdAt DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([actorId])
+}
+
+model UserRestriction {
+  id              String    @id @default(cuid())
+  userId          String
+  restrictedById  String
+  restrictionType String    // MESSAGING_SUSPENDED | ACCOUNT_RESTRICTED | WARNING_ISSUED
+  reason          String
+  active          Boolean   @default(true)
+  expiresAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user         User @relation("RestrictionTarget", fields: [userId], references: [id], onDelete: Cascade)
+  restrictedBy User @relation("RestrictionIssuer", fields: [restrictedById], references: [id], onDelete: Cascade)
+
+  @@index([userId, active])
+}
