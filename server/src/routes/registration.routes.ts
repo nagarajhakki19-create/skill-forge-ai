@@ -146,6 +146,7 @@ registrationRouter.post(
 
 registrationRouter.post(
   '/sessions/:sessionId/complete',
+  registerRateLimiter,
   validateRequest({ params: sessionIdParams }),
   async (req, res, next) => {
     try {
