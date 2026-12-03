@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { NeuralBackground } from '../components/ui/NeuralBackground';
 import {
   ChatMessage,
@@ -55,11 +55,15 @@ function renderContentWithSafeLinks(content: string, linkScans: LinkScan[]) {
 }
 
 export const SafeConnectMessagingPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedConvId = searchParams.get('conversationId') || '';
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState<string>('stu-maya');
-  const [currentUserName, setCurrentUserName] = useState<string>('Maya Lin');
+  const [currentUserId, setCurrentUserId] = useState<string>('');
+  const [currentUserName, setCurrentUserName] = useState<string>('Student');
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
-  const [activeConvId, setActiveConvId] = useState<string>('aarav');
+  const [loadingConvs, setLoadingConvs] = useState(true);
+  const [activeConvId, setActiveConvId] = useState<string>(requestedConvId);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [connectionStatus, setConnectionStatus] = useState<'ACCEPTED' | 'PENDING' | 'BLOCKED' | 'NONE'>('ACCEPTED');
   const [blockedBy, setBlockedBy] = useState<string | null>(null);
@@ -83,14 +87,25 @@ export const SafeConnectMessagingPage: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const loadConversations = useCallback(async () => {
-    const data = await safeConnectApi.getConversations();
-    setCurrentUserId(data.user.id);
-    setCurrentUserName(data.user.fullName);
-    setConversations(data.conversations);
-    if (data.conversations.length > 0 && !data.conversations.some((c) => c.id === activeConvId)) {
-      setActiveConvId(data.conversations[0].id);
+    setLoadingConvs(true);
+    try {
+      const data = await safeConnectApi.getConversations();
+      setCurrentUserId(data.user.id);
+      setCurrentUserName(data.user.fullName);
+      setConversations(data.conversations);
+      setActiveConvId((prev) => {
+        if (requestedConvId && data.conversations.some((c) => c.id === requestedConvId)) {
+          return requestedConvId;
+        }
+        if (prev && data.conversations.some((c) => c.id === prev)) {
+          return prev;
+        }
+        return data.conversations[0]?.id || '';
+      });
+    } finally {
+      setLoadingConvs(false);
     }
-  }, [activeConvId]);
+  }, [requestedConvId]);
 
   const loadMessages = useCallback(async (convId: string) => {
     if (!convId) return;
@@ -98,6 +113,15 @@ export const SafeConnectMessagingPage: React.FC = () => {
     setMessages(res.messages);
     setConnectionStatus(res.connectionStatus);
     setBlockedBy(res.blockedBy);
+    setAppealedIds((prev) => {
+      const next = new Set(prev);
+      for (const m of res.messages) {
+        if (m.appealStatus === 'APPEALED') {
+          next.add(m.id);
+        }
+      }
+      return next;
+    });
   }, []);
 
   useEffect(() => {
@@ -109,6 +133,8 @@ export const SafeConnectMessagingPage: React.FC = () => {
     if (activeConvId) {
       loadMessages(activeConvId).catch((e) => setToastMsg(e.message));
       setWarningPrompt(null);
+    } else {
+      setMessages([]);
     }
   }, [activeConvId, loadMessages]);
 
@@ -407,54 +433,105 @@ export const SafeConnectMessagingPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  {filteredConversations.map((conv) => {
-                    const isActive = conv.id === activeConvId;
-                    const avatar = AVATARS[conv.id] || DEFAULT_AVATAR;
-                    return (
-                      <button
-                        key={conv.id}
-                        type="button"
-                        onClick={() => setActiveConvId(conv.id)}
-                        className={`w-full text-left p-3 rounded-lg border flex items-center gap-3 transition-colors ${
-                          isActive
-                            ? 'bg-primary-container/60 border-electric-violet/70'
-                            : 'bg-surface border-outline-variant hover:border-electric-violet'
-                        }`}
-                      >
-                        <div className="relative shrink-0">
-                          <img
-                            src={avatar}
-                            alt={conv.peer?.fullName || 'Peer'}
-                            className="w-11 h-11 rounded-full object-cover"
-                          />
-                          <span
-                            className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface ${
-                              conv.connectionStatus === 'BLOCKED' ? 'bg-error' : 'bg-cyan'
-                            }`}
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-headline text-title-md text-on-surface truncate">
-                              {conv.peer?.fullName || conv.id}
-                            </span>
-                            {conv.connectionStatus === 'BLOCKED' && (
-                              <span className="font-mono text-[10px] text-error">Blocked</span>
-                            )}
+                  {loadingConvs && conversations.length === 0 ? (
+                    <div className="p-4 rounded-lg bg-surface border border-outline-variant text-body-sm text-on-surface-variant text-center">
+                      Loading conversations...
+                    </div>
+                  ) : filteredConversations.length === 0 ? (
+                    <div className="p-5 rounded-lg bg-surface border border-outline-variant text-center flex flex-col items-center gap-2">
+                      <span className="material-symbols-outlined text-cyan text-[26px]">chat</span>
+                      <p className="font-headline text-title-md text-on-surface">
+                        No conversations yet
+                      </p>
+                      <p className="font-body text-body-sm text-on-surface-variant">
+                        Private messaging unlocks after accepting a connection or mentorship request.
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <Link
+                          to="/connections"
+                          className="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm"
+                        >
+                          Connections
+                        </Link>
+                        <Link
+                          to="/mentorship"
+                          className="px-3 py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm"
+                        >
+                          Mentorship
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    filteredConversations.map((conv) => {
+                      const isActive = conv.id === activeConvId;
+                      const avatar = AVATARS[conv.id] || DEFAULT_AVATAR;
+                      return (
+                        <button
+                          key={conv.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveConvId(conv.id);
+                            setSearchParams({ conversationId: conv.id });
+                          }}
+                          className={`w-full text-left p-3 rounded-lg border flex items-center gap-3 transition-colors ${
+                            isActive
+                              ? 'bg-primary-container/60 border-electric-violet/70'
+                              : 'bg-surface border-outline-variant hover:border-electric-violet'
+                          }`}
+                        >
+                          <div className="relative shrink-0">
+                            <img
+                              src={avatar}
+                              alt={conv.peer?.fullName || 'Peer'}
+                              className="w-11 h-11 rounded-full object-cover"
+                            />
+                            <span
+                              className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface ${
+                                conv.connectionStatus === 'BLOCKED' ? 'bg-error' : 'bg-cyan'
+                              }`}
+                            />
                           </div>
-                          <p className="font-body text-body-sm text-on-surface-variant truncate">{conv.lastMessage}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-headline text-title-md text-on-surface truncate">
+                                {conv.peer?.fullName || conv.id}
+                              </span>
+                              {conv.connectionStatus === 'BLOCKED' && (
+                                <span className="font-mono text-[10px] text-error">Blocked</span>
+                              )}
+                            </div>
+                            <p className="font-body text-body-sm text-on-surface-variant truncate">{conv.lastMessage || 'Start conversation'}</p>
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
               </section>
 
               {/* Main Chat Area */}
               <section
                 aria-label="Active Conversation"
-                className="lg:col-span-8 bg-surface-container border border-outline-variant rounded-xl flex flex-col justify-between overflow-hidden"
+                className="lg:col-span-8 bg-surface-container border border-outline-variant rounded-xl flex flex-col justify-between overflow-hidden min-h-[420px]"
               >
+                {!activeConvId || !activeConv ? (
+                  <div className="flex-1 flex flex-col items-center justify-center p-10 text-center gap-3">
+                    <span className="material-symbols-outlined text-cyan text-[36px]">verified_user</span>
+                    <h2 className="font-headline text-title-lg text-on-surface">
+                      Select an Authorized Conversation
+                    </h2>
+                    <p className="font-body text-body-md text-on-surface-variant max-w-md">
+                      Choose a connected peer on the left or accept a connection/mentorship request to start messaging under SafeConnect AI protection.
+                    </p>
+                    <Link
+                      to="/connections"
+                      className="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-sm"
+                    >
+                      Manage Connections
+                    </Link>
+                  </div>
+                ) : (
+                  <>
                 {/* Chat Header with SafeConnect Shield + Report & Block */}
                 <div className="p-4 border-b border-outline-variant bg-surface/80 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -734,6 +811,8 @@ export const SafeConnectMessagingPage: React.FC = () => {
                     <span className="material-symbols-outlined text-[18px]">send</span>
                   </button>
                 </form>
+                  </>
+                )}
               </section>
             </div>
           </main>

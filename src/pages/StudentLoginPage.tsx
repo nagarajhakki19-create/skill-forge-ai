@@ -15,6 +15,24 @@ export const StudentLoginPage: React.FC = () => {
     const container = wrapperRef.current;
     if (!container) return;
 
+    // If opened on /admin/login, sync Stitch UI role tab to Administrator after mount
+    const syncAdminTabTimer = window.setTimeout(() => {
+      if (location.pathname === '/admin/login') {
+        const adminTabBtn = container.querySelector('#role-admin') as HTMLButtonElement | null;
+        if (adminTabBtn && adminTabBtn.getAttribute('aria-selected') !== 'true') {
+          adminTabBtn.click();
+        }
+      }
+    }, 50);
+
+    const handleForgotClick = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement | null)?.closest('#forgot-link');
+      if (!link) return;
+      e.preventDefault();
+      e.stopPropagation();
+      navigate('/forgot-password');
+    };
+
     const handleSubmit = async (e: Event) => {
       const form = (e.target as HTMLElement)?.closest('#login-form');
       if (!form) return;
@@ -47,10 +65,18 @@ export const StudentLoginPage: React.FC = () => {
         }
         await refreshUser();
 
-        if (isAdminPortal && res.student.canAccessAdmin) {
-          navigate('/admin/overview');
+        const redirectFrom = (location.state as { from?: string } | null)?.from;
+        if (
+          redirectFrom &&
+          redirectFrom !== '/login' &&
+          redirectFrom !== '/admin/login' &&
+          !(redirectFrom.startsWith('/admin') && !res.student.canAccessAdmin)
+        ) {
+          navigate(redirectFrom, { replace: true });
+        } else if (isAdminPortal && res.student.canAccessAdmin) {
+          navigate('/admin/overview', { replace: true });
         } else {
-          navigate('/student/dashboard');
+          navigate('/student/dashboard', { replace: true });
         }
       } catch (err) {
         setAuthError(
@@ -63,8 +89,13 @@ export const StudentLoginPage: React.FC = () => {
 
     // Capture phase ensures our real backend auth runs instead of Stitch's mock timeout
     container.addEventListener('submit', handleSubmit, true);
-    return () => container.removeEventListener('submit', handleSubmit, true);
-  }, [navigate, location.pathname, refreshUser]);
+    container.addEventListener('click', handleForgotClick, true);
+    return () => {
+      window.clearTimeout(syncAdminTabTimer);
+      container.removeEventListener('submit', handleSubmit, true);
+      container.removeEventListener('click', handleForgotClick, true);
+    };
+  }, [navigate, location.pathname, location.state, refreshUser]);
 
   return (
     <div ref={wrapperRef} className="relative">

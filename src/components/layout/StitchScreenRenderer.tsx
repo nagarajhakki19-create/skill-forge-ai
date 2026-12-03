@@ -142,6 +142,11 @@ export const StitchScreenRenderer: React.FC<StitchScreenRendererProps> = ({ scre
 
     return () => {
       container.removeEventListener('click', handleClick);
+      const canvasEl = container.querySelector('canvas');
+      if (canvasEl) {
+        canvasEl.width = 0;
+        canvasEl.height = 0;
+      }
       scriptElements.forEach((s) => s.remove());
       container.innerHTML = '';
     };

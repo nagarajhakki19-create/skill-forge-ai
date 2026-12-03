@@ -20,7 +20,7 @@ import {
   sendSafeConnectMessage,
 } from '../services/messaging.service.js';
 import { recordModerationAudit } from '../services/safeConnect.service.js';
-import { blockUser, createSafetyReport, unblockUser } from '../services/safety.service.js';
+import { blockUser, createSafetyReport, getBlockBlocker, unblockUser } from '../services/safety.service.js';
 
 function paramStr(raw: string | string[]): string {
   return Array.isArray(raw) ? raw[0] : raw;
@@ -159,7 +159,7 @@ safeConnectRouter.get('/conversations', async (req, res, next) => {
           }
         : null,
       connectionStatus: c.isBlocked ? 'BLOCKED' : 'ACCEPTED',
-      blockedBy: c.isBlocked ? req.user!.id : null,
+      blockedBy: c.blockedBy,
       lastMessage: c.lastMessage?.body ?? '',
       lastMessageAt: c.lastMessageAt,
     }));
@@ -194,6 +194,7 @@ safeConnectRouter.get(
         content: m.body,
         moderationStatus: m.moderationStatus,
         moderationReason: m.moderationReason,
+        appealStatus: m.incidents?.[0]?.status ?? null,
         delivered: m.delivered,
         linkScans: safeJsonParse(m.linkScansJson, []),
         attachment: safeJsonParse(m.attachmentJson, null),
@@ -204,7 +205,7 @@ safeConnectRouter.get(
         success: true,
         conversationId,
         connectionStatus: data.conversation.isBlocked ? 'BLOCKED' : 'ACCEPTED',
-        blockedBy: data.conversation.isBlocked ? req.user!.id : null,
+        blockedBy: data.conversation.blockedBy,
         messages: formattedMessages,
       });
     } catch (err) {
@@ -381,6 +382,11 @@ safeConnectRouter.post(
       }
       const peer = conv.participants.find((p) => p.userId !== req.user!.id);
       if (!peer) throw new NotFoundError('Peer not found');
+
+      const existingBlocker = await getBlockBlocker(req.user!.id, peer.userId);
+      if (existingBlocker && existingBlocker !== req.user!.id) {
+        throw new ForbiddenError('Only the user who initiated the block can unblock this conversation');
+      }
 
       await unblockUser(req.user!.id, peer.userId);
       await recordModerationAudit({

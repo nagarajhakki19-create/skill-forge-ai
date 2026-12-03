@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { to: '/ai-matching', icon: 'auto_awesome', label: 'AI Skill Matching' },
   { to: '/skill-exchange', icon: 'swap_horiz', label: 'Skill Exchange' },
   { to: '/connections', icon: 'diversity_3', label: 'Connections' },
+  { to: '/messaging', icon: 'chat', label: 'SafeConnect Inbox' },
   { to: '/mentorship', icon: 'school', label: 'Mentorship' },
   { to: '/teamforge', icon: 'groups', label: 'TeamForge' },
   { to: '/projects', icon: 'folder_managed', label: 'Project Hub' },
@@ -39,10 +40,19 @@ export const StudentShell: React.FC<StudentShellProps> = ({ children, headerRigh
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState('');
 
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const q = headerSearch.trim();
+      navigate(q ? `/explore-students?search=${encodeURIComponent(q)}` : '/explore-students');
+    }
   };
 
   return (
@@ -132,6 +142,9 @@ export const StudentShell: React.FC<StudentShellProps> = ({ children, headerRigh
                 </span>
                 <input
                   type="search"
+                  value={headerSearch}
+                  onChange={(e) => setHeaderSearch(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
                   placeholder="Search students, skills, or projects..."
                   className="w-full rounded bg-surface-container-low border border-outline-variant pl-9 pr-3 py-1.5 text-body-md text-on-surface placeholder:text-outline focus:border-cyan focus:ring-1 focus:ring-cyan focus:outline-none"
                 />

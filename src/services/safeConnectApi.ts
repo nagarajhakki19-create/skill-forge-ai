@@ -23,6 +23,7 @@ export interface ChatMessage {
   content: string;
   moderationStatus: 'SAFE' | 'WARNING' | 'BLOCKED' | 'PENDING_REVIEW';
   moderationReason: string | null;
+  appealStatus?: string | null;
   delivered: boolean;
   linkScans: LinkScan[];
   attachment: MessageAttachment | null;
@@ -70,19 +71,42 @@ export interface ModerationAuditLog {
   created_at: string;
 }
 
+function readCsrfCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith('sf_csrf='));
+  return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : null;
+}
+
 async function authFetch<T>(url: string, options: RequestInit = {}, overrideToken?: string): Promise<T> {
   const token = overrideToken || storage.getAuthToken();
+  const method = (options.method ?? 'GET').toUpperCase();
+  const csrf = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) ? readCsrfCookie() : null;
+
   const res = await fetch(url, {
     ...options,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
       ...(options.headers || {}),
     },
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(body.error || `Request failed (${res.status})`) as Error & { status?: number };
+    const rawErr = body?.error;
+    const message =
+      (typeof rawErr === 'string' && rawErr) ||
+      (rawErr && typeof rawErr === 'object' && typeof rawErr.message === 'string'
+        ? rawErr.details?.[0]?.message
+          ? `${rawErr.message}: ${rawErr.details[0].message}`
+          : rawErr.message
+        : '') ||
+      (typeof body?.message === 'string' && body.message) ||
+      `Request failed (${res.status})`;
+    const err = new Error(message) as Error & { status?: number };
     err.status = res.status;
     throw err;
   }

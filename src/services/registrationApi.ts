@@ -71,6 +71,7 @@ export const storage = {
 async function apiJson<T>(url: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(url, {
     ...options,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...(options.headers || {}),
@@ -78,7 +79,17 @@ async function apiJson<T>(url: string, options: RequestInit = {}): Promise<T> {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(body.error || `Request failed (${res.status})`) as Error & {
+    const rawErr = body?.error;
+    const message =
+      (typeof rawErr === 'string' && rawErr) ||
+      (rawErr && typeof rawErr === 'object' && typeof rawErr.message === 'string'
+        ? rawErr.details?.[0]?.message
+          ? `${rawErr.message}: ${rawErr.details[0].message}`
+          : rawErr.message
+        : '') ||
+      (typeof body?.message === 'string' && body.message) ||
+      `Request failed (${res.status})`;
+    const err = new Error(message) as Error & {
       status?: number;
       data?: Record<string, unknown>;
     };
@@ -176,9 +187,14 @@ export const registrationApi = {
       body: JSON.stringify({ email, password, portalRole }),
     }),
 
-  getMe: async (token: string) => {
+  getMe: async (token?: string | null) => {
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
     const res = await fetch('/api/auth/me', {
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+      headers,
     });
     const body = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, ...body } as {
@@ -196,7 +212,10 @@ export const registrationApi = {
     if (token) headers.Authorization = `Bearer ${token}`;
     if (regSessionId) headers['x-registration-session-id'] = regSessionId;
 
-    const res = await fetch('/api/student/dashboard-access', { headers });
+    const res = await fetch('/api/student/dashboard-access', {
+      credentials: 'include',
+      headers,
+    });
     const data = await res.json().catch(() => ({}));
     return { status: res.status, ok: res.ok, ...data } as {
       status: number;

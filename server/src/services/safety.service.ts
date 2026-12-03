@@ -27,7 +27,33 @@ export async function isBlockedBetween(userA: string, userB: string): Promise<bo
   return Boolean(block || interactionBlock);
 }
 
-export async function getBlockedUserIds(userId: string): Promise<Set<string>> {
+export async function getBlockBlocker(userA: string, userB: string): Promise<string | null> {
+  const [block, interactionBlock] = await Promise.all([
+    prisma.userBlock.findFirst({
+      where: {
+        OR: [
+          { blockerId: userA, blockedId: userB },
+          { blockerId: userB, blockedId: userA },
+        ],
+      },
+      select: { blockerId: true },
+    }),
+    prisma.matchInteraction.findFirst({
+      where: {
+        status: 'BLOCKED',
+        OR: [
+          { userId: userA, targetUserId: userB },
+          { userId: userB, targetUserId: userA },
+        ],
+      },
+      select: { userId: true },
+    }),
+  ]);
+
+  return block?.blockerId ?? interactionBlock?.userId ?? null;
+}
+
+export async function getBlockDetailsForUser(userId: string): Promise<Map<string, string>> {
   const [blocks, interactionBlocks] = await Promise.all([
     prisma.userBlock.findMany({
       where: {
@@ -44,14 +70,21 @@ export async function getBlockedUserIds(userId: string): Promise<Set<string>> {
     }),
   ]);
 
-  const set = new Set<string>();
-  for (const b of blocks) {
-    set.add(b.blockerId === userId ? b.blockedId : b.blockerId);
-  }
+  const map = new Map<string, string>();
   for (const m of interactionBlocks) {
-    set.add(m.userId === userId ? m.targetUserId : m.userId);
+    const peerId = m.userId === userId ? m.targetUserId : m.userId;
+    map.set(peerId, m.userId);
   }
-  return set;
+  for (const b of blocks) {
+    const peerId = b.blockerId === userId ? b.blockedId : b.blockerId;
+    map.set(peerId, b.blockerId);
+  }
+  return map;
+}
+
+export async function getBlockedUserIds(userId: string): Promise<Set<string>> {
+  const details = await getBlockDetailsForUser(userId);
+  return new Set(details.keys());
 }
 
 export async function blockUser(blockerId: string, blockedId: string, reason?: string) {

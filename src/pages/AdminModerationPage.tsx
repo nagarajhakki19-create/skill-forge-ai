@@ -1,18 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { InputField } from '../components/ui/InputField';
 import { NeuralBackground } from '../components/ui/NeuralBackground';
-import { registrationApi } from '../services/registrationApi';
+import { useAuth } from '../context/AuthContext';
+import { registrationApi, storage } from '../services/registrationApi';
 import { ModerationAuditLog, ModerationIncident, safeConnectApi } from '../services/safeConnectApi';
 
 const ADMIN_TOKEN_KEY = 'sf_admin_token';
 
 export const AdminModerationPage: React.FC = () => {
-  const [adminToken, setAdminToken] = useState<string>(() => localStorage.getItem(ADMIN_TOKEN_KEY) || '');
-  const [email, setEmail] = useState('admin@skillforge.ai');
+  const navigate = useNavigate();
+  const { logout, refreshUser } = useAuth();
+  const [adminToken, setAdminToken] = useState<string>(() => localStorage.getItem(ADMIN_TOKEN_KEY) || storage.getAuthToken() || '');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -21,7 +24,6 @@ export const AdminModerationPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
   const loadData = useCallback(async (token: string) => {
-    if (!token) return;
     setLoading(true);
     setAuthError(null);
     try {
@@ -32,9 +34,12 @@ export const AdminModerationPage: React.FC = () => {
       setIncidents(incRes.incidents);
       setAuditLogs(logRes.logs);
     } catch (err) {
+      const status = (err as { status?: number })?.status;
       setAuthError(err instanceof Error ? err.message : 'Admin authorization required.');
-      localStorage.removeItem(ADMIN_TOKEN_KEY);
-      setAdminToken('');
+      if (status === 401 || status === 403) {
+        localStorage.removeItem(ADMIN_TOKEN_KEY);
+        setAdminToken('');
+      }
     } finally {
       setLoading(false);
     }
@@ -42,26 +47,25 @@ export const AdminModerationPage: React.FC = () => {
 
   useEffect(() => {
     document.title = 'SafeConnect Admin Moderation — SkillForge AI';
-    if (adminToken) {
-      loadData(adminToken);
-    }
+    loadData(adminToken);
   }, [adminToken, loadData]);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
     try {
-      const res = await registrationApi.login(email, password);
+      const res = await registrationApi.login(email, password, 'ADMIN');
       localStorage.setItem(ADMIN_TOKEN_KEY, res.token);
+      storage.setAuthToken(res.token);
       setAdminToken(res.token);
       setPassword('');
+      await refreshUser();
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Invalid admin credentials.');
     }
   };
 
   const handleDecision = async (incidentId: string, decision: 'APPROVE_RELEASE' | 'KEEP_BLOCKED') => {
-    if (!adminToken) return;
     try {
       await safeConnectApi.decideIncident(
         adminToken,
@@ -98,18 +102,17 @@ export const AdminModerationPage: React.FC = () => {
                 Back to Messaging
               </Button>
             </Link>
-            {adminToken && (
-              <Button
-                variant="tertiary"
-                icon="logout"
-                onClick={() => {
-                  localStorage.removeItem(ADMIN_TOKEN_KEY);
-                  setAdminToken('');
-                }}
-              >
-                Sign Out
-              </Button>
-            )}
+            <Button
+              variant="tertiary"
+              icon="logout"
+              onClick={async () => {
+                await logout();
+                setAdminToken('');
+                navigate('/admin/login', { replace: true });
+              }}
+            >
+              Sign Out
+            </Button>
           </div>
         </header>
 
@@ -119,7 +122,7 @@ export const AdminModerationPage: React.FC = () => {
           </div>
         )}
 
-        {!adminToken ? (
+        {!adminToken && authError ? (
           <Card variant="elevated" className="max-w-md mx-auto space-y-4">
             <h2 className="font-headline text-headline-md text-on-surface">Moderator Sign In</h2>
             <p className="font-body text-body-sm text-on-surface-variant">
@@ -175,9 +178,9 @@ export const AdminModerationPage: React.FC = () => {
                         <Badge variant="neutral">{inc.category}</Badge>
                         <Badge
                           variant={
-                            inc.status === 'APPROVED_RELEASED'
+                            inc.status === 'RELEASED'
                               ? 'success'
-                              : inc.status === 'REJECTED_BLOCKED'
+                              : inc.status === 'CONFIRMED_BLOCK'
                               ? 'error'
                               : 'primary'
                           }
@@ -200,7 +203,7 @@ export const AdminModerationPage: React.FC = () => {
                       </div>
                     )}
 
-                    {(inc.status === 'OPEN' || inc.status === 'APPEAL_PENDING') && (
+                    {(inc.status === 'OPEN' || inc.status === 'APPEALED') && (
                       <div className="flex flex-wrap gap-2 pt-1">
                         <Button
                           variant="primary"

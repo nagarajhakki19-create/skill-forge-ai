@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { StudentShell } from '../components/layout/StudentShell';
 import {
   ApiError,
@@ -25,6 +25,7 @@ function getInitials(name: string): string {
 }
 
 export const ExploreStudentsPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [matches, setMatches] = useState<MatchResultItem[]>([]);
   const [categories, setCategories] = useState<Array<{ name: string; skillCount: number }>>([]);
   const [loading, setLoading] = useState(true);
@@ -33,7 +34,7 @@ export const ExploreStudentsPage: React.FC = () => {
   const [toast, setToast] = useState<string | null>(null);
 
   // Filters & Pagination
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [matchCategory, setMatchCategory] = useState<MatchCategory | ''>('');
   const [skillCategory, setSkillCategory] = useState('');
   const [proficiency, setProficiency] = useState<ProficiencyLevel | ''>('');
@@ -82,6 +83,14 @@ export const ExploreStudentsPage: React.FC = () => {
       .then((res) => setCategories(res.categories))
       .catch(() => null);
   }, []);
+
+  useEffect(() => {
+    const q = searchParams.get('search');
+    if (q !== null) {
+      setSearch(q);
+      setPage(1);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     loadMatches();

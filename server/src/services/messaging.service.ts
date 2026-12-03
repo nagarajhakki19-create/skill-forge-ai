@@ -5,7 +5,7 @@ import {
   moderateMessage,
   recordModerationAudit,
 } from './safeConnect.service.js';
-import { getBlockedUserIds, isBlockedBetween } from './safety.service.js';
+import { getBlockBlocker, getBlockDetailsForUser, isBlockedBetween } from './safety.service.js';
 
 function sanitizeMessageText(raw: string): string {
   // Strip ASCII control chars except newline/tab, and neutralize HTML angle brackets
@@ -146,7 +146,7 @@ export async function createOrGetConversation(userId: string, recipientId: strin
 }
 
 export async function listConversations(userId: string) {
-  const blockedIds = await getBlockedUserIds(userId);
+  const blockDetails = await getBlockDetailsForUser(userId);
 
   const participations = await prisma.conversationParticipant.findMany({
     where: { userId },
@@ -198,12 +198,15 @@ export async function listConversations(userId: string) {
       },
     });
 
+    const blockedBy = peer ? (blockDetails.get(peer.id) ?? null) : null;
+
     results.push({
       id: conv.id,
       relationshipType: conv.relationshipType,
       lastMessageAt: conv.lastMessageAt ?? conv.createdAt,
       unreadCount,
-      isBlocked: peer ? blockedIds.has(peer.id) : false,
+      isBlocked: blockedBy !== null,
+      blockedBy,
       peer: peer
         ? {
             id: peer.id,
@@ -256,7 +259,8 @@ export async function getConversationMessages(
 ) {
   const conversation = await assertConversationParticipant(userId, conversationId);
   const peer = conversation.participants.find((p) => p.userId !== userId)?.user;
-  const blocked = peer ? await isBlockedBetween(userId, peer.id) : false;
+  const blockedBy = peer ? await getBlockBlocker(userId, peer.id) : null;
+  const blocked = blockedBy !== null;
 
   const messages = await prisma.message.findMany({
     where: {
@@ -279,6 +283,11 @@ export async function getConversationMessages(
       sender: {
         select: { id: true, name: true },
       },
+      incidents: {
+        select: { status: true },
+        orderBy: { updatedAt: 'desc' },
+        take: 1,
+      },
     },
   });
 
@@ -287,6 +296,7 @@ export async function getConversationMessages(
       id: conversation.id,
       relationshipType: conversation.relationshipType,
       isBlocked: blocked,
+      blockedBy,
       peer: peer
         ? {
             id: peer.id,

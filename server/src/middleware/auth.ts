@@ -24,16 +24,16 @@ export interface AuthenticatedSession {
 }
 
 function extractSessionToken(req: Request): { token: string | null; viaCookie: boolean } {
-  const cookieToken = req.cookies?.[SESSION_COOKIE_NAME];
-  if (typeof cookieToken === 'string' && cookieToken.length >= 32) {
-    return { token: cookieToken, viaCookie: true };
-  }
   const authHeader = req.get('authorization');
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const bearer = authHeader.slice(7).trim();
     if (bearer.length >= 32) {
       return { token: bearer, viaCookie: false };
     }
+  }
+  const cookieToken = req.cookies?.[SESSION_COOKIE_NAME];
+  if (typeof cookieToken === 'string' && cookieToken.length >= 32) {
+    return { token: cookieToken, viaCookie: true };
   }
   return { token: null, viaCookie: false };
 }

@@ -20,20 +20,6 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({ requireAdmin = false, 
         ? localStorage.getItem('sf_admin_token') || storage.getAuthToken()
         : storage.getAuthToken() || localStorage.getItem('sf_admin_token');
 
-      if (!token) {
-        const regId = storage.getRegSessionId();
-        if (regId && !requireAdmin) {
-          navigate('/register/assessment', { replace: true });
-        } else {
-          navigate(requireAdmin ? '/admin/login' : '/login', {
-            replace: true,
-            state: { from: location.pathname },
-          });
-        }
-        if (active) setStatus('denied');
-        return;
-      }
-
       try {
         const me = await registrationApi.getMe(token);
         if (!active) return;
@@ -41,13 +27,21 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({ requireAdmin = false, 
         if (!me.ok || !me.authenticated || !me.user) {
           storage.clearAuthToken();
           localStorage.removeItem('sf_admin_token');
-          navigate(requireAdmin ? '/admin/login' : '/login', { replace: true });
+          const regId = storage.getRegSessionId();
+          if (regId && !requireAdmin) {
+            navigate('/register/assessment', { replace: true });
+          } else {
+            navigate(requireAdmin ? '/admin/login' : '/login', {
+              replace: true,
+              state: { from: location.pathname },
+            });
+          }
           setStatus('denied');
           return;
         }
 
         if (requireAdmin && !me.user.canAccessAdmin) {
-          navigate('/admin/login', { replace: true });
+          navigate('/admin/login', { replace: true, state: { from: location.pathname } });
           setStatus('denied');
           return;
         }
@@ -55,7 +49,10 @@ export const RequireAuth: React.FC<RequireAuthProps> = ({ requireAdmin = false, 
         setStatus('allowed');
       } catch {
         if (!active) return;
-        navigate(requireAdmin ? '/admin/login' : '/login', { replace: true });
+        navigate(requireAdmin ? '/admin/login' : '/login', {
+          replace: true,
+          state: { from: location.pathname },
+        });
         setStatus('denied');
       }
     };

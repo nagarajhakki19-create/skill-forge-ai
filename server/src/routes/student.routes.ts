@@ -96,6 +96,47 @@ studentRouter.get('/dashboard-access', optionalAuth, async (req, res, next) => {
 
 studentRouter.use(requireAuth, requireRole('STUDENT', 'ADMIN'));
 
+studentRouter.get('/assessments', async (req, res, next) => {
+  try {
+    const sessions = await prisma.registrationSession.findMany({
+      where: { activatedUserId: req.user!.id },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        assessments: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            id: true,
+            domain: true,
+            assessmentType: true,
+            questionCount: true,
+            status: true,
+            score: true,
+            maxScore: true,
+            percentage: true,
+            submittedAt: true,
+          },
+        },
+      },
+    });
+
+    const assessments = sessions.flatMap((s) =>
+      s.assessments.map((a) => ({
+        ...a,
+        sessionId: s.id,
+        cameraStatus: s.cameraStatus,
+        submittedAt: a.submittedAt ? a.submittedAt.toISOString() : null,
+      }))
+    );
+
+    res.status(200).json({
+      success: true,
+      data: { assessments },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 studentRouter.get('/overview', async (req, res, next) => {
   try {
     const skillCount = await prisma.userSkill.count({
