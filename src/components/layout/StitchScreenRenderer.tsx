@@ -1,0 +1,113 @@
+import React, { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { resolveLegacyHref } from '../../routes/routes';
+
+export interface StitchScreenData {
+  id: string;
+  title: string;
+  styles: string;
+  bodyHtml: string;
+  scripts: string[];
+}
+
+interface StitchScreenRendererProps {
+  screen: StitchScreenData;
+}
+
+export const StitchScreenRenderer: React.FC<StitchScreenRendererProps> = ({ screen }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = screen.title || 'SkillForge AI';
+    window.scrollTo(0, 0);
+  }, [screen.id, screen.title]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    // Set HTML content directly so DOM nodes are fresh for inline scripts
+    container.innerHTML = screen.bodyHtml;
+
+    // Fallback for any external images that fail to load
+    const imgs = container.querySelectorAll('img');
+    imgs.forEach((img) => {
+      img.addEventListener('error', () => {
+        if (!img.dataset.fallbackApplied) {
+          img.dataset.fallbackApplied = 'true';
+          img.alt = img.alt || 'SkillForge AI';
+          img.style.backgroundColor = '#1A202F';
+        }
+      });
+    });
+
+    // Execute screen-specific inline scripts
+    const scriptElements: HTMLScriptElement[] = [];
+    for (const code of screen.scripts) {
+      try {
+        const scriptEl = document.createElement('script');
+        scriptEl.textContent = code;
+        container.appendChild(scriptEl);
+        scriptElements.push(scriptEl);
+      } catch (err) {
+        console.error(`[StitchScreenRenderer] Error running script for ${screen.id}:`, err);
+      }
+    }
+
+    // Intercept internal link clicks for SPA routing
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest('a');
+      if (!anchor) return;
+
+      const href = anchor.getAttribute('href');
+      if (!href) return;
+
+      // External links, mailto, tel
+      if (/^(https?:|mailto:|tel:)/i.test(href)) return;
+
+      // In-page anchor
+      if (href.startsWith('#')) {
+        const id = href.slice(1);
+        if (id) {
+          const el = container.querySelector(`#${CSS.escape(id)}`);
+          if (el) {
+            e.preventDefault();
+            el.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+        return;
+      }
+
+      // Already rewritten SPA route
+      if (href.startsWith('/')) {
+        e.preventDefault();
+        navigate(href);
+        return;
+      }
+
+      // Legacy relative Stitch path fallback
+      const resolved = resolveLegacyHref(href);
+      if (resolved) {
+        e.preventDefault();
+        navigate(resolved);
+      }
+    };
+
+    container.addEventListener('click', handleClick);
+
+    return () => {
+      container.removeEventListener('click', handleClick);
+      scriptElements.forEach((s) => s.remove());
+      container.innerHTML = '';
+    };
+  }, [screen, navigate]);
+
+  return (
+    <>
+      {screen.styles && <style dangerouslySetInnerHTML={{ __html: screen.styles }} />}
+      <div ref={containerRef} className="stitch-screen-root min-h-screen" />
+    </>
+  );
+};

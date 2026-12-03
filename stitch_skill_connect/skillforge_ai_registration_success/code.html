@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Confirmed — SkillForge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true"></canvas>
+  <div class="relative z-10 min-h-[1024px] flex items-center justify-center p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="max-w-xl w-full bg-surface-container border border-cyan/60 rounded-xl p-8 flex flex-col items-center text-center gap-5">
+      <div class="w-14 h-14 rounded-full bg-secondary-container border border-cyan flex items-center justify-center">
+        <span class="material-symbols-outlined text-cyan text-[30px]">check_circle</span>
+      </div>
+      <div>
+        <span class="px-3 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Demo Reference Generated</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-3">Registration Submitted!</h1>
+        <p class="font-body text-body-md text-on-surface-variant mt-1">You are registered for <span class="text-on-surface font-medium">Design Systems &amp; WCAG Lab</span> on Dec 05, 2026.</p>
+      </div>
+
+      <div class="w-full p-4 rounded-lg bg-surface-container-low border border-outline-variant grid grid-cols-2 gap-3 text-left text-body-sm">
+        <div><p class="text-on-surface-variant">Reference ID</p><p class="font-mono text-cyan font-bold">REG-2026-8419</p></div>
+        <div><p class="text-on-surface-variant">Status</p><p class="text-on-surface font-medium">Confirmed</p></div>
+        <div><p class="text-on-surface-variant">Participant</p><p class="text-on-surface font-medium">Maya Lin (SF-2026-0842)</p></div>
+        <div><p class="text-on-surface-variant">Participation</p><p class="text-on-surface font-medium">Individual</p></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+        <a href="../events/MyRegistrations.html" class="px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-electric-violet font-label text-label-md shrink-0">View My Registrations</a>
+        <a href="../events/EventsHub.html" class="px-4 py-2.5 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm shrink-0">Back to Events Hub</a>
+      </div>
+
+      <p class="font-body text-body-sm text-on-surface-variant">Interactive UI/UX prototype; no database record or email confirmation was sent.</p>
+    </div>
+  </div>
+
+
+</body></html>

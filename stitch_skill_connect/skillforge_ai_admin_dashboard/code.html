@@ -1,0 +1,458 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — SkillForge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true"></canvas>
+  <div class="relative z-10 min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Backdrop -->
+    <div id="admin-backdrop" class="hidden fixed inset-0 z-40 bg-background/80 lg:hidden"></div>
+
+    <!-- Separate Admin Sidebar -->
+    <aside id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-surface border-r border-outline-variant flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="../landing-page/PublicLandingPage.html" class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-secondary-container border border-cyan/50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-cyan text-[18px]">admin_panel_settings</span>
+            </div>
+            <div>
+              <span class="font-headline text-title-md text-on-surface block leading-none">SkillForge AI</span>
+              <span class="font-mono text-label-sm text-cyan">Admin Console</span>
+            </div>
+          </a>
+          <button id="close-admin-sidebar" type="button" aria-label="Close sidebar" class="lg:hidden text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Admin Navigation" class="flex flex-col gap-1">
+          <a href="../admin-control/AdminOverview.html" class="flex items-center gap-3 px-3 py-2 rounded bg-secondary-container border border-cyan/50 text-on-secondary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">monitoring</span><span>Overview</span>
+          </a>
+          <a href="../admin-control/StudentManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">school</span><span>Students</span>
+          </a>
+          <a href="../admin-control/TeamManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">groups</span><span>Teams</span>
+          </a>
+          <a href="../admin-control/ProjectManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">deployed_code</span><span>Projects</span>
+          </a>
+          <a href="../admin-control/ResourceManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">folder_open</span><span>Resources</span>
+          </a>
+          <a href="../admin-control/ResourceModeration.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[18px]">shield</span><span>Resource Moderation</span></span>
+            <span class="px-1.5 py-0.5 rounded-full bg-warning/20 text-warning font-label text-label-sm tabular-nums">7</span>
+          </a>
+          <a href="../admin-control/AnnouncementManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">campaign</span><span>Announcements</span>
+          </a>
+          <a href="../admin-control/EventsManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">event_note</span><span>Events</span>
+          </a>
+          <a href="../admin-control/ParticipantManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">how_to_reg</span><span>Registrations</span>
+          </a>
+          <a href="../admin-control/ExportCenter.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">download</span><span>Participant Exports</span>
+          </a>
+          <a href="../admin-control/PlatformAnalytics.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">analytics</span><span>Analytics &amp; Reports</span>
+          </a>
+          <a href="../admin-control/RolePermissionManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span><span>Roles &amp; Permissions</span>
+          </a>
+          <a href="../admin-control/AuditLogs.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">receipt_long</span><span>Audit Logs</span>
+          </a>
+          <a href="../admin-control/PlatformSettings.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">settings</span><span>Platform Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-outline-variant">
+        <div class="bg-surface-container rounded-md p-3 border border-outline-variant flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-electric-violet text-[18px]">lock</span>
+          <div>
+            <p class="font-label text-label-sm text-on-surface">Authorized Access</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Role: Program Director</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Admin Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-gutter-md md:px-gutter-lg flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button id="open-admin-sidebar" type="button" aria-label="Open admin menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="relative flex items-center w-full">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+            <input type="search" placeholder="Search students, events, or flagged links..." class="w-full rounded bg-surface-container-low border border-outline-variant pl-9 pr-3 py-1.5 text-body-md text-on-surface placeholder:text-outline focus:border-cyan focus:ring-1 focus:ring-cyan focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan"></span>
+            Authorized Admin
+          </span>
+          <a href="../student-login/StudentLogin.html" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant font-label text-label-md text-on-surface hover:border-electric-violet transition-colors">
+            Switch Portal
+          </a>
+        </div>
+      </header>
+
+      <!-- Admin Content -->
+      <main class="flex-1 p-gutter-md md:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-6">
+
+        <div id="admin-module-banner" class="hidden rounded-lg bg-secondary-container border border-cyan p-4 flex items-center justify-between gap-4">
+          <p id="admin-module-text" class="font-headline text-title-md text-on-secondary-container"></p>
+          <button id="admin-back-overview" type="button" class="px-3 py-1.5 rounded bg-surface text-on-surface font-label text-label-md border border-outline-variant">Return to Overview</button>
+        </div>
+
+        <!-- Header & Admin Quick Actions -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface">Program Administration Overview</h1>
+            <p class="font-body text-body-md text-on-surface-variant">Manage campus cohorts, SkillForge Broadcasts, events, and AI resource safety.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" data-action="Announcement modal opened" class="admin-action-btn inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-electric-violet font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[18px]">campaign</span>
+              <span>Create Announcement</span>
+            </button>
+            <button type="button" data-action="Event builder opened" class="admin-action-btn inline-flex items-center gap-2 px-4 py-2 rounded bg-secondary text-on-secondary hover:opacity-90 font-label text-label-md transition-opacity">
+              <span class="material-symbols-outlined text-[18px]">add_circle</span>
+              <span>Create Event</span>
+            </button>
+            <button type="button" data-action="Viewing latest event registrations" class="admin-action-btn inline-flex items-center gap-2 px-4 py-2 rounded bg-surface-container border border-outline-variant text-on-surface hover:border-cyan font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+              <span>View Registrations</span>
+            </button>
+            <button type="button" data-action="Participant CSV report prepared" class="admin-action-btn inline-flex items-center gap-2 px-4 py-2 rounded bg-surface-container border border-outline-variant text-on-surface hover:border-electric-violet font-label text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[18px]">download</span>
+              <span>Download Participant Reports</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Admin KPI Widgets -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-on-surface-variant">Total Registered Students</span>
+            <span class="font-display text-display-md-mobile text-on-surface tabular-nums">1,482</span>
+            <span class="font-body text-body-sm text-cyan">+114 verified this month</span>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-on-surface-variant">Active Teams</span>
+            <span class="font-display text-display-md-mobile text-on-surface tabular-nums">194</span>
+            <span class="font-body text-body-sm text-on-surface-variant">Across 12 departments</span>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-on-surface-variant">Published Projects</span>
+            <span class="font-display text-display-md-mobile text-on-primary-container tabular-nums">318</span>
+            <span class="font-body text-body-sm text-on-surface-variant">92% Proof-of-Work verified</span>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-on-surface-variant">Upcoming Events</span>
+            <span class="font-display text-display-md-mobile text-on-surface tabular-nums">6</span>
+            <span class="font-body text-body-sm text-cyan">Next: Winter Buildathon (Dec 14)</span>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-on-surface-variant">Event Registrations</span>
+            <span class="font-display text-display-md-mobile text-on-surface tabular-nums">485</span>
+            <span class="font-body text-body-sm text-on-surface-variant">84% capacity filled</span>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-on-surface-variant">Pending Resource Reviews</span>
+            <span class="font-display text-display-md-mobile text-warning tabular-nums">7</span>
+            <span class="font-body text-body-sm text-on-surface-variant">Flagged by AI Safety Scanner</span>
+          </article>
+        </div>
+
+        <!-- Bottom Grid: Event Registrations Table + AI Resource Moderation Queue -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Registrations Table -->
+          <section class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col gap-4 overflow-x-auto">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-title-lg text-on-surface">Recent Event Registrations</h2>
+              <span class="font-mono text-label-sm text-on-surface-variant">Winter Buildathon</span>
+            </div>
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant text-on-surface-variant font-label text-label-sm">
+                  <th class="py-2.5 pr-4">Student</th>
+                  <th class="py-2.5 pr-4">Department</th>
+                  <th class="py-2.5 pr-4">Team Status</th>
+                  <th class="py-2.5 text-right">Verified</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant font-body text-body-sm">
+                <tr>
+                  <td class="py-3 pr-4 text-on-surface font-medium">Maya Lin</td>
+                  <td class="py-3 pr-4 text-on-surface-variant">Computer Science</td>
+                  <td class="py-3 pr-4"><span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Assigned</span></td>
+                  <td class="py-3 text-right font-mono text-cyan">.edu</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 text-on-surface font-medium">Aarav Mehta</td>
+                  <td class="py-3 pr-4 text-on-surface-variant">Product Design</td>
+                  <td class="py-3 pr-4"><span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Assigned</span></td>
+                  <td class="py-3 text-right font-mono text-cyan">.edu</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 text-on-surface font-medium">Elena Rostova</td>
+                  <td class="py-3 pr-4 text-on-surface-variant">Electrical Eng</td>
+                  <td class="py-3 pr-4"><span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Matching</span></td>
+                  <td class="py-3 text-right font-mono text-cyan">.edu</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Resource Moderation Queue -->
+          <section class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-title-lg text-on-surface">Resource Moderation Queue</h2>
+              <span class="font-label text-label-sm text-warning">AI Safety Scan</span>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-headline text-label-lg text-on-surface">ML_Starter_Kit_v3.zip</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">Uploaded by Marcus V. · Unverified mirror</p>
+                </div>
+                <button type="button" class="approve-btn px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-electric-violet transition-colors">Approve</button>
+              </div>
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-headline text-label-lg text-on-surface">Figma_Campus_Tokens.fig</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">Uploaded by Aarav M. · Clean checksum</p>
+                </div>
+                <button type="button" class="approve-btn px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-electric-violet transition-colors">Approve</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Admin Toast -->
+  <div id="admin-toast" class="hidden fixed bottom-6 right-6 z-50 bg-surface-container border border-cyan rounded-lg px-4 py-3 flex items-center gap-2.5" role="status">
+    <span class="material-symbols-outlined text-cyan text-[18px]">check_circle</span>
+    <span id="admin-toast-msg" class="font-body text-body-sm text-on-surface"></span>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('admin-sidebar');
+      var backdrop = document.getElementById('admin-backdrop');
+      document.getElementById('open-admin-sidebar').addEventListener('click', function () {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      });
+      function closeAdminNav() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('close-admin-sidebar').addEventListener('click', closeAdminNav);
+      backdrop.addEventListener('click', closeAdminNav);
+
+      var banner = document.getElementById('admin-module-banner');
+      var bannerText = document.getElementById('admin-module-text');
+      document.querySelectorAll('.admin-nav').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mod = btn.getAttribute('data-admin-mod');
+          if (mod === 'Overview') {
+            banner.classList.add('hidden');
+          } else {
+            bannerText.textContent = mod + ' — Admin module placeholder ready.';
+            banner.classList.remove('hidden');
+          }
+          if (window.innerWidth < 1024) closeAdminNav();
+        });
+      });
+      document.getElementById('admin-back-overview').addEventListener('click', function () {
+        banner.classList.add('hidden');
+      });
+
+      var toast = document.getElementById('admin-toast');
+      var toastMsg = document.getElementById('admin-toast-msg');
+      function showAdminToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+        setTimeout(function () { toast.classList.add('hidden'); }, 2600);
+      }
+
+      document.querySelectorAll('.admin-action-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showAdminToast(btn.getAttribute('data-action'));
+        });
+      });
+
+      document.querySelectorAll('.approve-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.textContent = 'Approved';
+          btn.disabled = true;
+          btn.className = 'px-3 py-1.5 rounded bg-surface-container-high text-cyan font-label text-label-sm cursor-default';
+          showAdminToast('Resource approved and published to library.');
+        });
+      });
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('neural-bg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var nodes = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+        for (var i = 0; i < 32; i++) {
+          nodes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.5 + 1.2, color: i % 2 === 0 ? '#3B82F6' : '#45DFA4' });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (!reducedMotion) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > canvas.width) n.vx *= -1; if (n.y < 0 || n.y > canvas.height) n.vy *= -1; }
+            for (var j = i + 1; j < nodes.length; j++) {
+              var m = nodes[j];
+              var dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 150) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.strokeStyle = 'rgba(59, 130, 246, ' + (1 - dist / 150) * 0.28 + ')'; ctx.lineWidth = 1; ctx.stroke(); }
+            }
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
+          }
+          if (!reducedMotion) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>

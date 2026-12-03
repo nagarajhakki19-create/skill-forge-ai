@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — SkillForge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true"></canvas>
+  <div class="relative z-10 min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left: Branded Animated Visual -->
+    <aside class="lg:col-span-6 relative bg-gradient-to-br from-surface via-background to-primary-container/50 border-b lg:border-b-0 lg:border-r border-outline-variant p-8 md:p-12 flex flex-col justify-between overflow-hidden">
+      <div class="relative z-10 flex items-center justify-between">
+        <a href="../landing-page/PublicLandingPage.html" class="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan rounded-sm">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-electric-violet/50 flex items-center justify-center">
+            <span class="material-symbols-outlined text-cyan text-[20px]">hub</span>
+          </div>
+          <span class="font-headline text-title-lg text-on-surface">SkillForge AI</span>
+        </a>
+        <a href="../landing-page/PublicLandingPage.html" class="font-label text-label-md text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>Back to Home</span>
+        </a>
+      </div>
+
+      <div class="relative z-10 my-12 flex flex-col gap-6 max-w-lg">
+        <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-container border border-outline-variant">
+          <span class="w-2 h-2 rounded-full bg-cyan"></span>
+          <span class="font-label text-label-sm text-on-surface-variant">Learn. Build. Prove. Connect. Grow.</span>
+        </div>
+        <h1 class="font-display text-display-md-mobile md:text-display-md text-on-surface text-balance">
+          Step back into your builder graph.
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+          Pick up your TeamForge sprints, review new AI skill matches, and keep your Proof-of-Work Ledger growing.
+        </p>
+
+        <!-- Animated Network Preview Card -->
+        <div class="bg-surface-container/90 border border-outline-variant rounded-lg p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface">Live Campus Skill Graph</span>
+            <span class="font-mono text-label-sm text-cyan">Active</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-surface-container-low border border-outline-variant rounded p-3">
+              <p class="font-mono text-title-md text-on-surface tabular-nums">96%</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Match Score</p>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-3">
+              <p class="font-mono text-title-md text-on-primary-container tabular-nums">14</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Verified Builds</p>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-3">
+              <p class="font-mono text-title-md text-cyan tabular-nums">3</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Active Teams</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between text-on-surface-variant font-body text-body-sm">
+        <span>Team Fusion Beasts · Skill-Connect</span>
+        <span class="font-mono text-label-sm text-cyan">TLS 1.3 Verified</span>
+      </div>
+    </aside>
+
+    <!-- Right: Clean Authentication Form -->
+    <main class="lg:col-span-6 flex items-center justify-center p-6 sm:p-12">
+      <div class="w-full max-w-md flex flex-col gap-6">
+        <div>
+          <h2 class="font-headline text-headline-lg text-on-surface mb-1.5">Sign in to SkillForge AI</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Choose your portal and enter your institutional credentials.</p>
+        </div>
+
+        <!-- Role-Based Entry Switcher -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-md bg-surface-container border border-outline-variant" role="tablist" aria-label="Account Role">
+          <button id="role-student" type="button" role="tab" aria-selected="true" class="py-2 px-3 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors">
+            Student Portal
+          </button>
+          <button id="role-admin" type="button" role="tab" aria-selected="false" class="py-2 px-3 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors">
+            Administrator
+          </button>
+        </div>
+
+        <!-- Admin Notice (hidden by default) -->
+        <div id="admin-notice" class="hidden rounded-md bg-secondary-container/40 border border-cyan/40 p-3.5 flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-cyan text-[18px] mt-0.5">admin_panel_settings</span>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Authorized administrators only. Public self-registration is disabled for admin accounts.
+          </p>
+        </div>
+
+        <form id="login-form" class="flex flex-col gap-4" novalidate>
+          <!-- Email -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">College email address</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none">mail</span>
+              <input id="login-email" type="email" required placeholder="maya.lin@stanford.edu" inputmode="email" class="w-full rounded bg-surface-container-low border border-outline-variant pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:border-electric-violet focus:ring-1 focus:ring-electric-violet focus:outline-none">
+            </div>
+            <span class="inline-flex items-center gap-1.5 font-body text-body-sm text-cyan">
+              <span class="material-symbols-outlined text-[15px]">verified</span>
+              <span>College .edu email verification supported</span>
+            </span>
+          </label>
+
+          <!-- Password -->
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none">lock</span>
+              <input id="login-password" type="password" required placeholder="Enter your password" autocomplete="current-password" class="w-full rounded bg-surface-container-low border border-outline-variant pl-10 pr-11 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:border-electric-violet focus:ring-1 focus:ring-electric-violet focus:outline-none">
+              <button id="toggle-password" type="button" aria-label="Show password" class="absolute right-3 text-on-surface-variant hover:text-on-surface">
+                <span id="eye-icon" class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- Remember Me & Forgot Password -->
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="rounded bg-surface-container-low border-outline-variant text-primary focus:ring-electric-violet">
+              <span class="font-body text-body-sm text-on-surface-variant">Remember me</span>
+            </label>
+            <a href="#forgot" id="forgot-link" class="font-label text-label-md text-cyan hover:underline">Forgot password?</a>
+          </div>
+
+          <!-- Sign In CTA -->
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-electric-violet transition-colors">
+            <span id="signin-label" data-design-text-token="label-lg" class="font-label text-label-lg">Sign In as Student</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <!-- Toast Feedback -->
+        <div id="auth-toast" class="hidden rounded-md bg-surface-container border border-cyan px-4 py-3 flex items-center gap-2.5" role="status">
+          <span class="material-symbols-outlined text-cyan text-[18px]">check_circle</span>
+          <span id="auth-toast-msg" class="font-body text-body-sm text-on-surface"></span>
+        </div>
+
+        <div id="create-account-row" class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+          <span class="font-body text-body-sm text-on-surface-variant">New to SkillForge AI?</span>
+          <a href="../student-register/StudentRegistration.html" class="font-label text-label-md text-on-primary-container hover:underline">Create Student Account</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var role = 'student';
+      var btnStudent = document.getElementById('role-student');
+      var btnAdmin = document.getElementById('role-admin');
+      var adminNotice = document.getElementById('admin-notice');
+      var createRow = document.getElementById('create-account-row');
+      var signInLabel = document.getElementById('signin-label');
+      var pwdInput = document.getElementById('login-password');
+      var togglePwd = document.getElementById('toggle-password');
+      var eyeIcon = document.getElementById('eye-icon');
+      var toast = document.getElementById('auth-toast');
+      var toastMsg = document.getElementById('auth-toast-msg');
+
+      function setRole(nextRole) {
+        role = nextRole;
+        var isAdmin = role === 'admin';
+        btnStudent.className = isAdmin
+          ? 'py-2 px-3 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors'
+          : 'py-2 px-3 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors';
+        btnAdmin.className = isAdmin
+          ? 'py-2 px-3 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors'
+          : 'py-2 px-3 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors';
+        btnStudent.setAttribute('aria-selected', String(!isAdmin));
+        btnAdmin.setAttribute('aria-selected', String(isAdmin));
+        adminNotice.classList.toggle('hidden', !isAdmin);
+        createRow.classList.toggle('hidden', isAdmin);
+        signInLabel.textContent = isAdmin ? 'Sign In as Administrator' : 'Sign In as Student';
+      }
+
+      btnStudent.addEventListener('click', function () { setRole('student'); });
+      btnAdmin.addEventListener('click', function () { setRole('admin'); });
+
+      togglePwd.addEventListener('click', function () {
+        var isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+        eyeIcon.textContent = isPwd ? 'visibility_off' : 'visibility';
+        togglePwd.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
+      });
+
+      document.getElementById('login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        toast.classList.remove('hidden');
+        toastMsg.textContent = role === 'admin'
+          ? 'Authorized admin verified. Redirecting to Admin Dashboard...'
+          : 'College credentials verified. Opening Student Dashboard...';
+        setTimeout(function () {
+          window.location.href = role === 'admin'
+            ? '../admin-control/AdminOverview.html'
+            : '../student-dashboard/StudentDashboard.html';
+        }, 600);
+      });
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('neural-bg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var nodes = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+        for (var i = 0; i < 32; i++) {
+          nodes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.5 + 1.2, color: i % 2 === 0 ? '#3B82F6' : '#45DFA4' });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (!reducedMotion) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > canvas.width) n.vx *= -1; if (n.y < 0 || n.y > canvas.height) n.vy *= -1; }
+            for (var j = i + 1; j < nodes.length; j++) {
+              var m = nodes[j];
+              var dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 150) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.strokeStyle = 'rgba(59, 130, 246, ' + (1 - dist / 150) * 0.28 + ')'; ctx.lineWidth = 1; ctx.stroke(); }
+            }
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
+          }
+          if (!reducedMotion) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>

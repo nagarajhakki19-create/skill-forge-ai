@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peer &amp; Mentor Review — SkillForge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true"></canvas>
+  <div class="relative z-10 min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-background/80 lg:hidden"></div>
+
+    <!-- Persistent Student Sidebar -->
+    <aside id="student-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-surface border-r border-outline-variant flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="../landing-page/PublicLandingPage.html" class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-primary-container border border-electric-violet/50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-cyan text-[18px]">hub</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface">SkillForge AI</span>
+          </a>
+          <button id="close-sidebar" type="button" aria-label="Close sidebar" class="lg:hidden text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Student Navigation" class="flex flex-col gap-1">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">dashboard</span><span>Overview</span>
+          </a>
+          <a href="../student-profile/StudentProfile.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">person</span><span>My Profile</span>
+          </a>
+          <a href="../explore-students/ExploreStudents.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">travel_explore</span><span>Explore Students</span>
+          </a>
+          <a href="../ai-matching/AISkillMatching.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome</span><span>AI Skill Matching</span>
+          </a>
+          <a href="../skill-exchange/SkillExchange.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">swap_horiz</span><span>Skill Exchange</span>
+          </a>
+          <a href="../connections/Connections.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">diversity_3</span><span>Connections</span>
+          </a>
+          <a href="../messaging/SafeMessaging.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">chat</span><span>Messages</span>
+          </a>
+          <a href="../mentorship/Mentorship.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">school</span><span>Mentorship</span>
+          </a>
+          <a href="../teamforge/TeamForgeOverview.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">groups</span><span>TeamForge</span>
+          </a>
+          <a href="../project-hub/ProjectHubLanding.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">folder_managed</span><span>Project Hub</span>
+          </a>
+          <a href="../proof-of-work/ProofOfWorkDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container border border-electric-violet/50 text-on-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">verified</span><span>Proof of Work</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-outline-variant">
+        <div class="bg-surface-container rounded-md p-3 border border-outline-variant flex items-center justify-between gap-2">
+          <div>
+            <p class="font-label text-label-sm text-on-surface">Reviewer Console</p>
+            <p class="font-mono text-label-sm text-cyan">Authorized Only</p>
+          </div>
+          <span class="material-symbols-outlined text-cyan text-[18px]">rate_review</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <header class="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-gutter-md md:px-gutter-lg flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="open-sidebar" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <a href="../proof-of-work/EvidenceDetails.html" class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Evidence Details</span>
+          </a>
+        </div>
+
+        <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Reviewer: Dr. Elena Vance (Faculty Mentor)</span>
+      </header>
+
+      <main class="flex-1 p-gutter-md md:p-gutter-lg pb-20 max-w-5xl w-full mx-auto flex flex-col gap-6">
+
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Peer &amp; Mentor Evidence Review</h1>
+          <p class="font-body text-body-md text-on-surface-variant mt-1">Inspect submitted artifacts and record explicit, constructive feedback. Reviews never auto-approve.</p>
+        </div>
+
+        <!-- Submission Summary -->
+        <section class="bg-surface-container border border-outline-variant rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div><p class="font-label text-label-sm text-on-surface-variant">Student</p><p class="font-body text-body-md text-on-surface font-medium">Maya Lin</p></div>
+          <div><p class="font-label text-label-sm text-on-surface-variant">Project &amp; Task</p><p class="font-body text-body-md text-on-surface font-medium">CampusGrid AI · TASK-104</p></div>
+          <div><p class="font-label text-label-sm text-on-surface-variant">Skill Demonstrated</p><p class="font-body text-body-md text-on-surface font-medium">React &amp; Telemetry UI</p></div>
+          <div><p class="font-label text-label-sm text-on-surface-variant">Artifact Link</p><p class="font-mono text-body-sm text-cyan truncate">github.com/.../pull/42</p></div>
+          <div class="sm:col-span-2 lg:col-span-4 pt-3 border-t border-outline-variant/60">
+            <p class="font-label text-label-sm text-on-surface-variant mb-1">Student Explanation</p>
+            <p class="font-body text-body-sm text-on-surface">Implemented the live 50ms WebSocket telemetry chart with keyboard-accessible anomaly tooltips and fallback disconnected states.</p>
+          </div>
+        </section>
+
+        <!-- Review Form -->
+        <form id="review-form" class="bg-surface-container border border-outline-variant rounded-xl p-6 flex flex-col gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="rev-well" class="block font-label text-label-sm text-on-surface-variant mb-1.5">What Was Done Well</label>
+              <textarea id="rev-well" rows="3" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-sm text-on-surface focus:border-cyan focus-visible:ring-2 focus-visible:ring-cyan focus:outline-none">Clean WebSocket state isolation, zero layout shift during high-frequency updates, and thoughtful keyboard tooltips.</textarea>
+            </div>
+            <div>
+              <label for="rev-improve" class="block font-label text-label-sm text-on-surface-variant mb-1.5">Areas for Improvement</label>
+              <textarea id="rev-improve" rows="3" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-sm text-on-surface focus:border-cyan focus-visible:ring-2 focus-visible:ring-cyan focus:outline-none">Consider adding unit tests for exponential backoff reconnect intervals.</textarea>
+            </div>
+            <div>
+              <label for="rev-skills" class="block font-label text-label-sm text-on-surface-variant mb-1.5">Skills Demonstrated (Confirmed)</label>
+              <input id="rev-skills" type="text" value="React, TypeScript, Real-time Data Visualization" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-sm text-on-surface focus:border-cyan focus-visible:ring-2 focus-visible:ring-cyan focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="rev-role" class="block font-label text-label-sm text-on-surface-variant mb-1.5">Reviewer Role</label>
+                <select id="rev-role" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-sm text-on-surface focus:border-cyan focus-visible:ring-2 focus-visible:ring-cyan focus:outline-none">
+                  <option>Faculty Mentor</option>
+                  <option>Peer Teammate</option>
+                  <option>Institution Verifier</option>
+                </select>
+              </div>
+              <div>
+                <label for="rev-date" class="block font-label text-label-sm text-on-surface-variant mb-1.5">Review Date</label>
+                <input id="rev-date" type="date" value="2026-12-02" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 text-body-sm text-on-surface font-mono focus:border-cyan focus-visible:ring-2 focus-visible:ring-cyan focus:outline-none">
+              </div>
+            </div>
+            <div class="md:col-span-2">
+              <label for="rev-comments" class="block font-label text-label-sm text-on-surface-variant mb-1.5">Reviewer Comments</label>
+              <textarea id="rev-comments" rows="2" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-sm text-on-surface focus:border-cyan focus-visible:ring-2 focus-visible:ring-cyan focus:outline-none">Ready for Mentor-Reviewed status on Maya&#39;s Proof-of-Work Ledger.</textarea>
+            </div>
+          </div>
+
+          <div id="review-feedback" class="hidden p-3.5 rounded-lg bg-secondary-container/40 border border-cyan text-body-sm text-on-surface"></div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-4 border-t border-outline-variant">
+            <button id="add-feedback-btn" type="button" class="px-4 py-2.5 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm shrink-0">Add Feedback</button>
+            <button id="req-changes-btn" type="button" class="px-4 py-2.5 rounded bg-surface-container-high border border-outline-variant text-on-surface hover:border-electric-violet font-label text-label-sm shrink-0">Request Changes</button>
+            <button id="approve-rev-btn" type="button" class="px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-electric-violet font-label text-label-md shrink-0">Approve Review</button>
+          </div>
+        </form>
+
+        <footer class="pt-4 border-t border-outline-variant flex flex-wrap items-center justify-between gap-2 text-body-sm text-on-surface-variant">
+          <span>Interactive UI/UX prototype; review actions update session state only.</span>
+          <span class="font-mono text-label-sm text-on-primary-container">Peer &amp; Mentor Review · SkillForge AI</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('student-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar').addEventListener('click', function () {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      });
+      function closeNav() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('close-sidebar').addEventListener('click', closeNav);
+      backdrop.addEventListener('click', closeNav);
+
+      var fb = document.getElementById('review-feedback');
+      document.getElementById('approve-rev-btn').addEventListener('click', function () {
+        fb.textContent = 'Review approved! Evidence status updated to Mentor-Reviewed.';
+        fb.classList.remove('hidden');
+      });
+      document.getElementById('req-changes-btn').addEventListener('click', function () {
+        fb.textContent = 'Changes requested. Student notified to update evidence artifact.';
+        fb.classList.remove('hidden');
+      });
+      document.getElementById('add-feedback-btn').addEventListener('click', function () {
+        fb.textContent = 'Feedback comment added to transparent review history.';
+        fb.classList.remove('hidden');
+      });
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('neural-bg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var nodes = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+        for (var i = 0; i < 32; i++) {
+          nodes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.5 + 1.2, color: i % 2 === 0 ? '#3B82F6' : '#45DFA4' });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (!reducedMotion) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > canvas.width) n.vx *= -1; if (n.y < 0 || n.y > canvas.height) n.vy *= -1; }
+            for (var j = i + 1; j < nodes.length; j++) {
+              var m = nodes[j];
+              var dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 150) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.strokeStyle = 'rgba(59, 130, 246, ' + (1 - dist / 150) * 0.28 + ')'; ctx.lineWidth = 1; ctx.stroke(); }
+            }
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
+          }
+          if (!reducedMotion) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>

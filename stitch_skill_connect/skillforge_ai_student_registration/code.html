@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration — SkillForge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes orbitSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes orbitReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes pulseCore { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(1.14); opacity: 0.3; } }
+    @keyframes dashFlow { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+    @keyframes floatNode { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+    @keyframes scanSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .skill-orbit-slow { animation: orbitSlow 28s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .skill-orbit-reverse { animation: orbitReverse 20s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .skill-core-pulse { animation: pulseCore 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .skill-dash-flow { stroke-dasharray: 6 6; animation: dashFlow 2.4s linear infinite; }
+    .skill-scan-sweep { animation: scanSweep 7s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .skill-float-a { animation: floatNode 4.2s ease-in-out infinite; }
+    .skill-float-b { animation: floatNode 4.8s ease-in-out 0.9s infinite; }
+    .skill-float-c { animation: floatNode 4.5s ease-in-out 1.7s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .skill-orbit-slow, .skill-orbit-reverse, .skill-core-pulse, .skill-dash-flow, .skill-scan-sweep, .skill-float-a, .skill-float-b, .skill-float-c {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true" width="1280" height="1024"></canvas>
+  <div class="relative z-10 min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left: Branded Visual -->
+    
+
+    <!-- Right: Registration Form -->
+    <main class="lg:col-span-7 flex items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-xl flex flex-col gap-6">
+        <div>
+          <h2 class="font-headline text-headline-lg text-on-surface mb-1">Create Student Account</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Join SkillForge AI with your verified college email.</p>
+        </div>
+
+        <form id="register-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
+          <!-- Full Name -->
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Full name</span>
+            <input type="text" required placeholder="Maya Lin" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:border-electric-violet focus:ring-1 focus:ring-electric-violet focus:outline-none">
+          </label>
+
+          <!-- College Email -->
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">College email</span>
+            <input type="email" required placeholder="maya.lin@stanford.edu" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:border-cyan focus:ring-1 focus:ring-cyan focus:outline-none">
+          </label>
+
+          <!-- Password -->
+          <label class="flex flex-col gap-1.5 sm:col-span-2">
+            <span class="font-label text-label-md text-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <input id="reg-password" type="password" required placeholder="Minimum 8 characters" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 pr-11 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:border-electric-violet focus:ring-1 focus:ring-electric-violet focus:outline-none">
+              <button id="reg-toggle-pwd" type="button" aria-label="Show password" class="absolute right-3 text-on-surface-variant hover:text-on-surface">
+                <span id="reg-eye" class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <!-- College -->
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">College / University</span>
+            <input type="text" required placeholder="Stanford University" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:border-electric-violet focus:ring-1 focus:ring-electric-violet focus:outline-none">
+          </label>
+
+          <!-- Department -->
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface">Department</span>
+            <input type="text" required placeholder="Computer Science" class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:border-electric-violet focus:ring-1 focus:ring-electric-violet focus:outline-none">
+          </label>
+
+          <!-- Academic Year -->
+          <label class="flex flex-col gap-1.5 sm:col-span-2">
+            <span class="font-label text-label-md text-on-surface">Academic year</span>
+            <select class="w-full rounded bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-body-md text-on-surface focus:border-electric-violet focus:ring-1 focus:ring-electric-violet focus:outline-none">
+              <option>Freshman (Year 1)</option>
+              <option>Sophomore (Year 2)</option>
+              <option selected>Junior (Year 3)</option>
+              <option>Senior (Year 4)</option>
+              <option>Graduate / Masters</option>
+            </select>
+          </label>
+
+          <!-- Skills Known -->
+          <div class="flex flex-col gap-2 sm:col-span-2">
+            <span class="font-label text-label-md text-on-surface">Skills known</span>
+            <div class="flex flex-wrap gap-2" id="skills-known-group">
+              <button type="button" data-selected="true" class="skill-chip px-3 py-1 rounded-full bg-primary-container border border-electric-violet text-on-primary-container font-label text-label-sm">Python</button>
+              <button type="button" data-selected="true" class="skill-chip px-3 py-1 rounded-full bg-primary-container border border-electric-violet text-on-primary-container font-label text-label-sm">TypeScript</button>
+              <button type="button" data-selected="false" class="skill-chip px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm hover:border-electric-violet">Figma</button>
+              <button type="button" data-selected="false" class="skill-chip px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm hover:border-electric-violet">FastAPI</button>
+              <button type="button" data-selected="false" class="skill-chip px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm hover:border-electric-violet">PyTorch</button>
+            </div>
+          </div>
+
+          <!-- Skills Interested In Learning -->
+          <div class="flex flex-col gap-2 sm:col-span-2">
+            <span class="font-label text-label-md text-on-surface">Skills interested in learning</span>
+            <div class="flex flex-wrap gap-2" id="skills-learn-group">
+              <button type="button" data-selected="true" class="learn-chip px-3 py-1 rounded-full bg-secondary-container border border-cyan text-on-secondary-container font-label text-label-sm">Design Systems</button>
+              <button type="button" data-selected="false" class="learn-chip px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm hover:border-cyan">Rust</button>
+              <button type="button" data-selected="false" class="learn-chip px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm hover:border-cyan">LLM Agents</button>
+              <button type="button" data-selected="true" class="learn-chip px-3 py-1 rounded-full bg-secondary-container border border-cyan text-on-secondary-container font-label text-label-sm">Product Strategy</button>
+            </div>
+          </div>
+
+          <!-- Terms -->
+          <label class="sm:col-span-2 flex items-start gap-2.5 cursor-pointer pt-1">
+            <input type="checkbox" required class="mt-0.5 rounded bg-surface-container-low border-outline-variant text-primary focus:ring-electric-violet">
+            <span class="font-body text-body-sm text-on-surface-variant">
+              I agree to the SkillForge AI Terms of Service and Privacy Policy, and confirm I am registering as a student.
+            </span>
+          </label>
+
+          <!-- Submit -->
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="sm:col-span-2 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:bg-electric-violet transition-colors">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Create Student Account</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <div id="reg-toast" class="hidden rounded-md bg-surface-container border border-cyan px-4 py-3 flex items-center gap-2.5" role="status">
+          <span class="material-symbols-outlined text-cyan text-[18px]">check_circle</span>
+          <span class="font-body text-body-sm text-on-surface">Verification email sent! Opening your Student Dashboard...</span>
+        </div>
+
+        <div class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+          <span class="font-body text-body-sm text-on-surface-variant">Already have a verified account?</span>
+          <a href="../student-login/StudentLogin.html" class="font-label text-label-md text-cyan hover:underline">Sign In</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var pwd = document.getElementById('reg-password');
+      var toggle = document.getElementById('reg-toggle-pwd');
+      var eye = document.getElementById('reg-eye');
+      toggle.addEventListener('click', function () {
+        var isPwd = pwd.type === 'password';
+        pwd.type = isPwd ? 'text' : 'password';
+        eye.textContent = isPwd ? 'visibility_off' : 'visibility';
+      });
+
+      document.querySelectorAll('.skill-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var active = chip.getAttribute('data-selected') === 'true';
+          chip.setAttribute('data-selected', String(!active));
+          chip.className = !active
+            ? 'skill-chip px-3 py-1 rounded-full bg-primary-container border border-electric-violet text-on-primary-container font-label text-label-sm'
+            : 'skill-chip px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm hover:border-electric-violet';
+        });
+      });
+
+      document.querySelectorAll('.learn-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var active = chip.getAttribute('data-selected') === 'true';
+          chip.setAttribute('data-selected', String(!active));
+          chip.className = !active
+            ? 'learn-chip px-3 py-1 rounded-full bg-secondary-container border border-cyan text-on-secondary-container font-label text-label-sm'
+            : 'learn-chip px-3 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm hover:border-cyan';
+        });
+      });
+
+      document.getElementById('register-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('reg-toast').classList.remove('hidden');
+        setTimeout(function () {
+          window.location.href = '../student-dashboard/StudentDashboard.html';
+        }, 650);
+      });
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('neural-bg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var nodes = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+        for (var i = 0; i < 32; i++) {
+          nodes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.5 + 1.2, color: i % 2 === 0 ? '#3B82F6' : '#45DFA4' });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (!reducedMotion) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > canvas.width) n.vx *= -1; if (n.y < 0 || n.y > canvas.height) n.vy *= -1; }
+            for (var j = i + 1; j < nodes.length; j++) {
+              var m = nodes[j];
+              var dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 150) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.strokeStyle = 'rgba(59, 130, 246, ' + (1 - dist / 150) * 0.28 + ')'; ctx.lineWidth = 1; ctx.stroke(); }
+            }
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
+          }
+          if (!reducedMotion) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>

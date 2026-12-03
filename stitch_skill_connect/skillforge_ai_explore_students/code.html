@@ -1,0 +1,628 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Students — SkillForge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true"></canvas>
+  <div class="relative z-10 min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-background/80 lg:hidden"></div>
+
+    <!-- Persistent Student Sidebar -->
+    <aside id="student-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-surface border-r border-outline-variant flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="../landing-page/PublicLandingPage.html" class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-primary-container border border-electric-violet/50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-cyan text-[18px]">hub</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface">SkillForge AI</span>
+          </a>
+          <button id="close-sidebar" type="button" aria-label="Close sidebar" class="lg:hidden text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Student Navigation" class="flex flex-col gap-1">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">dashboard</span><span>Overview</span>
+          </a>
+          <a href="../student-profile/StudentProfile.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">person</span><span>My Profile</span>
+          </a>
+          <a href="../explore-students/ExploreStudents.html" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container border border-electric-violet/50 text-on-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">travel_explore</span><span>Explore Students</span>
+          </a>
+          <a href="../ai-matching/AISkillMatching.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome</span><span>AI Skill Matching</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">swap_horiz</span><span>Skill Exchange</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">diversity_3</span><span>Connections</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">school</span><span>Mentorship</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">groups</span><span>TeamForge</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">folder_managed</span><span>Project Hub</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">verified</span><span>Proof of Work</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">shield</span><span>Resources</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">event</span><span>Events</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[18px]">notifications</span><span>Notifications</span></span>
+            <span class="px-1.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">3</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-outline-variant">
+        <div class="bg-surface-container rounded-md p-3 border border-outline-variant flex items-center justify-between gap-2">
+          <div>
+            <p class="font-label text-label-sm text-on-surface">Student Graph</p>
+            <p class="font-mono text-label-sm text-cyan">Stanford · CS &#39;27</p>
+          </div>
+          <span class="material-symbols-outlined text-cyan text-[18px]">verified</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-gutter-md md:px-gutter-lg flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button id="open-sidebar" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <span class="font-label text-label-md text-on-surface-variant hidden sm:inline">Student Discovery Network</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" aria-label="Notifications (3 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">3</span>
+          </button>
+          <div class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant">
+            <div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-sm">ML</div>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface">Maya Lin</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Discovery Content -->
+      <main class="flex-1 p-gutter-md md:p-gutter-lg pb-24 max-w-7xl w-full mx-auto flex flex-col gap-6">
+
+        <!-- Page Header & Large Search -->
+        <section class="flex flex-col gap-4">
+          <div>
+            <h1 class="font-display text-display-md-mobile md:text-display-md text-on-surface">Discover People. Unlock Possibilities.</h1>
+            <p class="font-body text-body-lg text-on-surface-variant mt-1">Find talented students, discover new skills and connect with people who share your learning goals.</p>
+          </div>
+
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[22px] text-cyan absolute left-4 pointer-events-none">search</span>
+            <input id="discovery-search" type="search" placeholder="Search by name, skill, college or domain..." class="w-full rounded-lg bg-surface-container border border-outline-variant pl-12 pr-4 py-3.5 text-body-lg text-on-surface placeholder:text-outline focus:border-cyan focus:ring-1 focus:ring-cyan focus:outline-none">
+          </div>
+        </section>
+
+        <!-- Filter Sidebar + Student Results -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Filter Sidebar -->
+          <aside class="lg:col-span-3 bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-title-md text-on-surface">Filters</h2>
+              <button id="reset-filters" type="button" class="font-label text-label-sm text-cyan hover:underline">Reset</button>
+            </div>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">College</span>
+              <select id="filter-college" class="rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-sm text-on-surface">
+                <option value="all">All Colleges</option>
+                <option value="Stanford University">Stanford University</option>
+                <option value="MIT">MIT</option>
+                <option value="UC Berkeley">UC Berkeley</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Department</span>
+              <select id="filter-dept" class="rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-sm text-on-surface">
+                <option value="all">All Departments</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Product Design">Product Design</option>
+                <option value="Data Science">Data Science</option>
+                <option value="Electrical Eng">Electrical Eng</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Academic Year</span>
+              <select id="filter-year" class="rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-sm text-on-surface">
+                <option value="all">All Years</option>
+                <option value="Sophomore">Sophomore</option>
+                <option value="Junior">Junior</option>
+                <option value="Senior">Senior</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Proficiency Level</span>
+              <select id="filter-level" class="rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-sm text-on-surface">
+                <option value="all">Any Level</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Beginner">Beginner</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Interested Domain</span>
+              <select id="filter-domain" class="rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-sm text-on-surface">
+                <option value="all">All Domains</option>
+                <option value="AI &amp; ML">AI &amp; ML</option>
+                <option value="Design Systems">Design Systems</option>
+                <option value="Systems">Systems</option>
+              </select>
+            </label>
+
+            <div class="pt-3 border-t border-outline-variant">
+              <p class="font-body text-body-sm text-on-surface-variant flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-cyan text-[16px]">lock</span>
+                <span>Messaging unlocks only after connection acceptance.</span>
+              </p>
+            </div>
+          </aside>
+
+          <!-- Results Area -->
+          <div class="lg:col-span-9 flex flex-col gap-4">
+            <!-- Toolbar: Count, Sort, Grid/List Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-surface-container border border-outline-variant rounded-lg px-4 py-3">
+              <span id="results-count" class="font-label text-label-md text-on-surface">Showing 4 Students</span>
+
+              <div class="flex items-center gap-3">
+                <select id="sort-select" class="rounded bg-surface-container-low border border-outline-variant px-3 py-1.5 text-body-sm text-on-surface">
+                  <option value="relevant">Most relevant</option>
+                  <option value="shared">Shared skills</option>
+                  <option value="compat">Learning compatibility</option>
+                  <option value="recent">Recently joined</option>
+                </select>
+
+                <div class="flex items-center rounded bg-surface-container-low border border-outline-variant p-0.5">
+                  <button id="view-grid" type="button" aria-label="Grid view" class="p-1.5 rounded bg-primary text-on-primary">
+                    <span class="material-symbols-outlined text-[18px]">grid_view</span>
+                  </button>
+                  <button id="view-list" type="button" aria-label="List view" class="p-1.5 rounded text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]">view_list</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Student Cards Grid -->
+            <div id="students-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+              <!-- Card 1 -->
+              <article class="student-card bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-electric-violet transition-colors" data-college="Stanford University" data-dept="Product Design" data-year="Junior" data-level="Advanced" data-domain="Design Systems" data-search="aarav mehta stanford product design figma ui/ux python design systems">
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-full bg-primary-container border border-electric-violet/50 text-on-primary-container flex items-center justify-center font-headline text-title-md">AM</div>
+                      <div>
+                        <h3 class="font-headline text-title-md text-on-surface">Aarav Mehta</h3>
+                        <p class="font-body text-body-sm text-on-surface-variant">Stanford University · Product Design · Junior</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">2 Shared Interests</span>
+                  </div>
+
+                  <p class="font-body text-body-sm text-on-surface-variant">Design systems builder crafting accessible component kits. Looking to pair on AI web apps.</p>
+
+                  <div class="flex flex-col gap-1.5 text-body-sm">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-label text-label-sm text-on-surface">Knows:</span>
+                      <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">UI/UX (Advanced)</span>
+                      <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">Figma (Advanced)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-label text-label-sm text-on-surface">Wants:</span>
+                      <span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label text-label-sm">Python</span>
+                      <span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label text-label-sm">React</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2">
+                  <a href="../student-profile/StudentProfile.html" class="px-3.5 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:border-cyan transition-colors">View Profile</a>
+                  <button type="button" class="req-btn px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-electric-violet transition-colors">Send Connection Request</button>
+                </div>
+              </article>
+
+              <!-- Card 2 (Connected state example) -->
+              <article class="student-card bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-electric-violet transition-colors" data-college="MIT" data-dept="Electrical Eng" data-year="Senior" data-level="Advanced" data-domain="Systems" data-search="elena rostova mit electrical eng rust webassembly typescript systems">
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-full bg-secondary-container border border-cyan/50 text-on-secondary-container flex items-center justify-center font-headline text-title-md">ER</div>
+                      <div>
+                        <h3 class="font-headline text-title-md text-on-surface">Elena Rostova</h3>
+                        <p class="font-body text-body-sm text-on-surface-variant">MIT · Electrical Eng · Senior</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">3 Shared Interests</span>
+                  </div>
+
+                  <p class="font-body text-body-sm text-on-surface-variant">Systems programmer focused on edge telemetry and Rust tooling for student hardware teams.</p>
+
+                  <div class="flex flex-col gap-1.5 text-body-sm">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-label text-label-sm text-on-surface">Knows:</span>
+                      <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">Rust (Advanced)</span>
+                      <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">C++ (Intermediate)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-label text-label-sm text-on-surface">Wants:</span>
+                      <span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label text-label-sm">TypeScript</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2">
+                  <a href="../student-profile/StudentProfile.html" class="px-3.5 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:border-cyan transition-colors">View Profile</a>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-secondary-container text-on-secondary-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[15px]">check</span>
+                    <span>Connected</span>
+                  </span>
+                </div>
+              </article>
+
+              <!-- Card 3 -->
+              <article class="student-card bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-electric-violet transition-colors" data-college="UC Berkeley" data-dept="Data Science" data-year="Sophomore" data-level="Intermediate" data-domain="AI &amp; ML" data-search="marcus vance uc berkeley data science sql python apis ml">
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-full bg-primary-container border border-electric-violet/50 text-on-primary-container flex items-center justify-center font-headline text-title-md">MV</div>
+                      <div>
+                        <h3 class="font-headline text-title-md text-on-surface">Marcus Vance</h3>
+                        <p class="font-body text-body-sm text-on-surface-variant">UC Berkeley · Data Science · Sophomore</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">2 Shared Interests</span>
+                  </div>
+
+                  <p class="font-body text-body-sm text-on-surface-variant">Building clean analytics pipelines and evaluation datasets for student AI prototypes.</p>
+
+                  <div class="flex flex-col gap-1.5 text-body-sm">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-label text-label-sm text-on-surface">Knows:</span>
+                      <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">SQL (Intermediate)</span>
+                      <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">Python (Intermediate)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-label text-label-sm text-on-surface">Wants:</span>
+                      <span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label text-label-sm">FastAPI</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2">
+                  <a href="../student-profile/StudentProfile.html" class="px-3.5 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:border-cyan transition-colors">View Profile</a>
+                  <button type="button" class="req-btn px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-electric-violet transition-colors">Send Connection Request</button>
+                </div>
+              </article>
+
+              <!-- Card 4 -->
+              <article class="student-card bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-electric-violet transition-colors" data-college="Stanford University" data-dept="Computer Science" data-year="Senior" data-level="Advanced" data-domain="AI &amp; ML" data-search="priya kapoor stanford computer science pytorch ml llm agents">
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-full bg-secondary-container border border-cyan/50 text-on-secondary-container flex items-center justify-center font-headline text-title-md">PK</div>
+                      <div>
+                        <h3 class="font-headline text-title-md text-on-surface">Priya Kapoor</h3>
+                        <p class="font-body text-body-sm text-on-surface-variant">Stanford University · Computer Science · Senior</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">4 Shared Interests</span>
+                  </div>
+
+                  <p class="font-body text-body-sm text-on-surface-variant">Researching multimodal student assistants and open to mentoring sophomore/junior builders.</p>
+
+                  <div class="flex flex-col gap-1.5 text-body-sm">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-label text-label-sm text-on-surface">Knows:</span>
+                      <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">PyTorch (Advanced)</span>
+                      <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">Python (Advanced)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-label text-label-sm text-on-surface">Wants:</span>
+                      <span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label text-label-sm">Design Systems</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2">
+                  <a href="../student-profile/StudentProfile.html" class="px-3.5 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:border-cyan transition-colors">View Profile</a>
+                  <button type="button" class="req-btn px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-electric-violet transition-colors">Send Connection Request</button>
+                </div>
+              </article>
+
+            </div>
+
+            <!-- Empty Search State (hidden unless 0 results) -->
+            <div id="empty-state" class="hidden bg-surface-container border border-outline-variant rounded-lg p-10 text-center flex-col items-center gap-3">
+              <span class="material-symbols-outlined text-cyan text-[36px]">person_search</span>
+              <h3 class="font-headline text-title-lg text-on-surface">No matching students found</h3>
+              <p class="font-body text-body-md text-on-surface-variant max-w-md mx-auto">Try clearing one or more filters or searching for a broader skill or domain.</p>
+              <button id="empty-reset" type="button" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md">Reset All Filters</button>
+            </div>
+
+            <!-- Load More / Pagination -->
+            <div class="flex items-center justify-center pt-2">
+              <button id="load-more-btn" type="button" class="px-5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-md hover:border-cyan transition-colors">Load More Students</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="explore-toast" class="hidden fixed bottom-6 right-6 z-50 bg-surface-container border border-cyan rounded-lg px-4 py-3 flex items-center gap-2.5" role="status">
+    <span class="material-symbols-outlined text-cyan text-[18px]">check_circle</span>
+    <span id="explore-toast-msg" class="font-body text-body-sm text-on-surface"></span>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('student-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar').addEventListener('click', function () {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      });
+      function closeNav() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('close-sidebar').addEventListener('click', closeNav);
+      backdrop.addEventListener('click', closeNav);
+
+      var toast = document.getElementById('explore-toast');
+      var toastMsg = document.getElementById('explore-toast-msg');
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+        setTimeout(function () { toast.classList.add('hidden'); }, 2400);
+      }
+
+      document.querySelectorAll('.req-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.textContent = 'Pending';
+          btn.disabled = true;
+          btn.className = 'px-3.5 py-1.5 rounded bg-surface-container-high text-on-surface-variant font-label text-label-sm cursor-default';
+          showToast('Connection request sent. Messaging unlocks once accepted.');
+        });
+      });
+
+      var grid = document.getElementById('students-grid');
+      var viewGrid = document.getElementById('view-grid');
+      var viewList = document.getElementById('view-list');
+      viewGrid.addEventListener('click', function () {
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-5';
+        viewGrid.className = 'p-1.5 rounded bg-primary text-on-primary';
+        viewList.className = 'p-1.5 rounded text-on-surface-variant hover:text-on-surface';
+      });
+      viewList.addEventListener('click', function () {
+        grid.className = 'grid grid-cols-1 gap-4';
+        viewList.className = 'p-1.5 rounded bg-primary text-on-primary';
+        viewGrid.className = 'p-1.5 rounded text-on-surface-variant hover:text-on-surface';
+      });
+
+      var searchInput = document.getElementById('discovery-search');
+      var fCollege = document.getElementById('filter-college');
+      var fDept = document.getElementById('filter-dept');
+      var fYear = document.getElementById('filter-year');
+      var fLevel = document.getElementById('filter-level');
+      var fDomain = document.getElementById('filter-domain');
+      var emptyState = document.getElementById('empty-state');
+      var countEl = document.getElementById('results-count');
+
+      function applyFilters() {
+        var q = searchInput.value.trim().toLowerCase();
+        var visible = 0;
+        document.querySelectorAll('.student-card').forEach(function (card) {
+          var matchQ = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+          var matchC = fCollege.value === 'all' || card.getAttribute('data-college') === fCollege.value;
+          var matchD = fDept.value === 'all' || card.getAttribute('data-dept') === fDept.value;
+          var matchY = fYear.value === 'all' || card.getAttribute('data-year') === fYear.value;
+          var matchL = fLevel.value === 'all' || card.getAttribute('data-level') === fLevel.value;
+          var matchDom = fDomain.value === 'all' || card.getAttribute('data-domain') === fDomain.value;
+          var show = matchQ && matchC && matchD && matchY && matchL && matchDom;
+          card.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+        countEl.textContent = 'Showing ' + visible + (visible === 1 ? ' Student' : ' Students');
+        emptyState.classList.toggle('hidden', visible > 0);
+        emptyState.classList.toggle('flex', visible === 0);
+      }
+
+      [searchInput, fCollege, fDept, fYear, fLevel, fDomain].forEach(function (el) {
+        el.addEventListener('input', applyFilters);
+        el.addEventListener('change', applyFilters);
+      });
+
+      function resetAll() {
+        searchInput.value = '';
+        fCollege.value = 'all';
+        fDept.value = 'all';
+        fYear.value = 'all';
+        fLevel.value = 'all';
+        fDomain.value = 'all';
+        applyFilters();
+      }
+      document.getElementById('reset-filters').addEventListener('click', resetAll);
+      document.getElementById('empty-reset').addEventListener('click', resetAll);
+      document.getElementById('load-more-btn').addEventListener('click', function () {
+        showToast('All matching campus profiles are currently loaded.');
+      });
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('neural-bg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var nodes = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+        for (var i = 0; i < 32; i++) {
+          nodes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.5 + 1.2, color: i % 2 === 0 ? '#3B82F6' : '#45DFA4' });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (!reducedMotion) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > canvas.width) n.vx *= -1; if (n.y < 0 || n.y > canvas.height) n.vy *= -1; }
+            for (var j = i + 1; j < nodes.length; j++) {
+              var m = nodes[j];
+              var dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 150) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.strokeStyle = 'rgba(59, 130, 246, ' + (1 - dist / 150) * 0.28 + ')'; ctx.lineWidth = 1; ctx.stroke(); }
+            }
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
+          }
+          if (!reducedMotion) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>

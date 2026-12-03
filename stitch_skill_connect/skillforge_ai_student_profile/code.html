@@ -1,0 +1,611 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile — SkillForge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true"></canvas>
+  <div class="relative z-10 min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-background/80 lg:hidden"></div>
+
+    <!-- Persistent Student Sidebar -->
+    <aside id="student-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-surface border-r border-outline-variant flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="../landing-page/PublicLandingPage.html" class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-primary-container border border-electric-violet/50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-cyan text-[18px]">hub</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface">SkillForge AI</span>
+          </a>
+          <button id="close-sidebar" type="button" aria-label="Close sidebar" class="lg:hidden text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Student Navigation" class="flex flex-col gap-1">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">dashboard</span><span>Overview</span>
+          </a>
+          <a href="../student-profile/StudentProfile.html" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container border border-electric-violet/50 text-on-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]">person</span><span>My Profile</span>
+          </a>
+          <a href="../explore-students/ExploreStudents.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">travel_explore</span><span>Explore Students</span>
+          </a>
+          <a href="../ai-matching/AISkillMatching.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome</span><span>AI Skill Matching</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">swap_horiz</span><span>Skill Exchange</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">diversity_3</span><span>Connections</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">school</span><span>Mentorship</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">groups</span><span>TeamForge</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">folder_managed</span><span>Project Hub</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">verified</span><span>Proof of Work</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">shield</span><span>Resources</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">event</span><span>Events</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[18px]">notifications</span><span>Notifications</span></span>
+            <span class="px-1.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">3</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-outline-variant">
+        <div class="bg-surface-container rounded-md p-3 border border-outline-variant flex items-center justify-between gap-2">
+          <div>
+            <p class="font-label text-label-sm text-on-surface">Student Graph</p>
+            <p class="font-mono text-label-sm text-cyan">Stanford · CS &#39;27</p>
+          </div>
+          <span class="material-symbols-outlined text-cyan text-[18px]">verified</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-gutter-md md:px-gutter-lg flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button id="open-sidebar" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="relative flex items-center w-full">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+            <input type="search" placeholder="Search students, skills, or projects..." class="w-full rounded bg-surface-container-low border border-outline-variant pl-9 pr-3 py-1.5 text-body-md text-on-surface placeholder:text-outline focus:border-cyan focus:ring-1 focus:ring-cyan focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="notif-btn" type="button" aria-label="Notifications (3 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-electric-violet transition-colors">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">3</span>
+          </button>
+          <div class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant">
+            <div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-sm">ML</div>
+            <span class="hidden sm:inline font-label text-label-md text-on-surface">Maya Lin</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Profile Content -->
+      <main class="flex-1 p-gutter-md md:p-gutter-lg pb-24 max-w-7xl w-full mx-auto flex flex-col gap-6">
+
+        <!-- Profile Header Card with Cover Banner -->
+        <section class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
+          <div class="h-32 md:h-40 bg-gradient-to-r from-primary-container via-surface-container-high to-secondary-container border-b border-outline-variant relative px-6 py-4 flex items-start justify-end">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/90 border border-outline-variant">
+              <span class="w-2 h-2 rounded-full bg-cyan"></span>
+              <span id="visibility-label" class="font-label text-label-sm text-on-surface">Public Campus Graph</span>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-10 mb-5">
+              <div class="flex items-end gap-4">
+                <div class="w-20 h-20 rounded-xl bg-primary border-4 border-surface-container text-on-primary flex items-center justify-center font-display text-headline-md">ML</div>
+                <div class="pt-10 md:pt-0">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 id="profile-name" class="font-headline text-headline-lg text-on-surface">Maya Lin</h1>
+                    <span class="font-mono text-label-sm text-cyan bg-secondary-container px-2.5 py-0.5 rounded-full">ID: SF-2027-8492</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">Stanford University · Computer Science · Junior (Year 3)</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button id="toggle-edit-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-electric-violet font-label text-label-md transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">edit</span>
+                  <span id="edit-btn-text">Edit Profile</span>
+                </button>
+              </div>
+            </div>
+
+            <p id="profile-bio" class="font-body text-body-md text-on-surface max-w-3xl text-pretty">
+              Building full-stack AI tools and campus telemetry systems. Currently exploring design systems and looking to exchange React/Python mentorship for Figma component architecture.
+            </p>
+
+            <!-- Inline Profile Editing & Privacy Panel (hidden by default) -->
+            <div id="edit-panel" class="hidden mt-6 pt-6 border-t border-outline-variant grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface">Short Biography</span>
+                <textarea id="bio-input" rows="2" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-md text-on-surface focus:border-cyan focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Building full-stack AI tools and campus telemetry systems. Currently exploring design systems and looking to exchange React/Python mentorship for Figma component architecture.</textarea>
+              </label>
+              <div class="flex flex-col gap-3">
+                <span class="font-label text-label-md text-on-surface">Privacy Controls</span>
+                <label class="flex items-center justify-between p-3 rounded bg-surface-container-low border border-outline-variant cursor-pointer">
+                  <span class="font-body text-body-sm text-on-surface">Profile Visibility</span>
+                  <select id="visibility-select" class="rounded bg-surface-container border border-outline-variant px-2.5 py-1 text-body-sm text-on-surface">
+                    <option value="Public Campus Graph">Public Campus Graph</option>
+                    <option value="Connections Only">Connections Only</option>
+                  </select>
+                </label>
+                <button id="save-profile-btn" type="button" class="self-start px-4 py-2 rounded bg-secondary text-on-secondary font-label text-label-md hover:opacity-90">Save Changes</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Statistics -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-4">
+            <p class="font-display text-headline-lg text-on-surface tabular-nums">7</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Skills Listed</p>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-4">
+            <p class="font-display text-headline-lg text-cyan tabular-nums">5</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Projects Completed</p>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-4">
+            <p class="font-display text-headline-lg text-on-surface tabular-nums">38</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Connections</p>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-4">
+            <p class="font-display text-headline-lg text-on-primary-container tabular-nums">12</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Skill Exchanges</p>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-surface-container border border-outline-variant rounded-lg p-4">
+            <p class="font-display text-headline-lg text-cyan tabular-nums">46</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Contributions</p>
+          </div>
+        </section>
+
+        <!-- Skills I Know & Skills I Want To Learn -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Skills I Know -->
+          <section class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-title-lg text-on-surface">Skills I Know</h2>
+              <span class="font-label text-label-sm text-on-surface-variant">Click teach toggle to update</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="skills-know-grid">
+              <article class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-headline text-title-md text-on-surface">React</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Advanced</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">Frontend Engineering</p>
+                <button type="button" class="teach-toggle self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container border border-electric-violet/50 text-on-primary-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                  <span>Willing to Teach</span>
+                </button>
+              </article>
+
+              <article class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-headline text-title-md text-on-surface">Python</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Intermediate</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">Backend &amp; AI</p>
+                <button type="button" class="teach-toggle self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container border border-electric-violet/50 text-on-primary-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                  <span>Willing to Teach</span>
+                </button>
+              </article>
+
+              <article class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-headline text-title-md text-on-surface">JavaScript</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Intermediate</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">Web Core</p>
+                <button type="button" class="teach-toggle self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container border border-electric-violet/50 text-on-primary-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[14px]">check_circle</span>
+                  <span>Willing to Teach</span>
+                </button>
+              </article>
+
+              <article class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-headline text-title-md text-on-surface">UI/UX</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm">Beginner</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">Product Design</p>
+                <button type="button" class="teach-toggle self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[14px]">school</span>
+                  <span>Practice Only</span>
+                </button>
+              </article>
+            </div>
+          </section>
+
+          <!-- Skills I Want To Learn -->
+          <section class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <h2 class="font-headline text-title-lg text-on-surface">Skills I Want to Learn</h2>
+            <div class="flex flex-col gap-3.5">
+              <div class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline text-title-md text-on-surface">Design Systems</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">High Priority</span>
+                </div>
+                <div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+                  <span>Active Skill Exchange</span>
+                  <span class="font-mono text-cyan tabular-nums">65%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full bg-cyan rounded-full" style="width: 65%"></div>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline text-title-md text-on-surface">Rust</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Medium Priority</span>
+                </div>
+                <div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+                  <span>Seeking Learning Partner</span>
+                  <span class="font-mono text-on-primary-container tabular-nums">25%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 25%"></div>
+                </div>
+              </div>
+
+              <div class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline text-title-md text-on-surface">Kubernetes</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm">Queued</span>
+                </div>
+                <div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+                  <span>Planned for Winter Sprint</span>
+                  <span class="font-mono text-on-surface-variant tabular-nums">10%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                  <div class="h-full bg-outline rounded-full" style="width: 10%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Project Portfolio -->
+        <section class="bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-title-lg text-on-surface">Project Portfolio</h2>
+            <span class="font-label text-label-md text-on-surface-variant">5 Completed Builds</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <article class="bg-surface-container-low border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="h-24 rounded-md bg-gradient-to-br from-primary-container to-surface-container border border-outline-variant mb-4 px-4 flex items-center justify-between">
+                  <span class="material-symbols-outlined text-cyan text-[28px]">directions_bus</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Active Sprint</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-surface mb-1">CampusGrid Telemetry</h3>
+                <p class="font-body text-body-sm text-on-surface-variant mb-3">Real-time shuttle routing and ETA prediction engine built with edge GPS telemetry.</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-surface-container font-label text-label-sm text-on-surface-variant">Python</span>
+                  <span class="px-2 py-0.5 rounded bg-surface-container font-label text-label-sm text-on-surface-variant">React</span>
+                  <span class="px-2 py-0.5 rounded bg-surface-container font-label text-label-sm text-on-surface-variant">FastAPI</span>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2 text-body-sm">
+                <span class="text-on-surface-variant">Team: Maya, Aarav, Elena (3)</span>
+                <div class="flex items-center gap-3">
+                  <a href="#github" class="font-label text-label-sm text-on-primary-container hover:underline">GitHub</a>
+                  <a href="#demo" class="font-label text-label-sm text-cyan hover:underline">Live Demo</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="bg-surface-container-low border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="h-24 rounded-md bg-gradient-to-br from-secondary-container to-surface-container border border-outline-variant mb-4 px-4 flex items-center justify-between">
+                  <span class="material-symbols-outlined text-on-primary-container text-[28px]">neurology</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Shipped</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-surface mb-1">NeuroNotes AI</h3>
+                <p class="font-body text-body-sm text-on-surface-variant mb-3">Lecture audio graph synthesizer converting STEM seminars into linked concept maps.</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-surface-container font-label text-label-sm text-on-surface-variant">TypeScript</span>
+                  <span class="px-2 py-0.5 rounded bg-surface-container font-label text-label-sm text-on-surface-variant">PyTorch</span>
+                  <span class="px-2 py-0.5 rounded bg-surface-container font-label text-label-sm text-on-surface-variant">WebRTC</span>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2 text-body-sm">
+                <span class="text-on-surface-variant">Team: Maya, Marcus, Priya, Leo (4)</span>
+                <div class="flex items-center gap-3">
+                  <a href="#github" class="font-label text-label-sm text-on-primary-container hover:underline">GitHub</a>
+                  <a href="#demo" class="font-label text-label-sm text-cyan hover:underline">Live Demo</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Achievements & Proof-of-Work Contribution Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Achievements -->
+          <section class="lg:col-span-6 bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <h2 class="font-headline text-title-lg text-on-surface">Achievements &amp; Milestones</h2>
+            <div class="flex flex-col gap-3">
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-headline text-title-md text-on-surface">TreeHacks 2026 Finalist</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">Campus Mobility Track · NeuroNotes AI</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Mentor-Reviewed</span>
+              </div>
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-headline text-title-md text-on-surface">AWS Cloud Practitioner Certificate</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">Credential ID uploaded by student</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm">Self-Reported</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Contribution Preview (Proof-of-Work Ledger) -->
+          <section class="lg:col-span-6 bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-title-lg text-on-surface">Proof-of-Work Ledger Preview</h2>
+              <span class="font-mono text-label-sm text-cyan">46 Total</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant">
+                <p class="font-display text-headline-md text-on-surface tabular-nums">28</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Completed Tasks</p>
+              </div>
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant">
+                <p class="font-display text-headline-md text-cyan tabular-nums">19</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Evidence-Attached</p>
+              </div>
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant">
+                <p class="font-display text-headline-md text-on-primary-container tabular-nums">14</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Peer-Reviewed</p>
+              </div>
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant">
+                <p class="font-display text-headline-md text-cyan tabular-nums">6</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Mentor-Reviewed</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="profile-toast" class="hidden fixed bottom-6 right-6 z-50 bg-surface-container border border-cyan rounded-lg px-4 py-3 flex items-center gap-2.5" role="status">
+    <span class="material-symbols-outlined text-cyan text-[18px]">check_circle</span>
+    <span id="profile-toast-msg" class="font-body text-body-sm text-on-surface"></span>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('student-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar').addEventListener('click', function () {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      });
+      function closeNav() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('close-sidebar').addEventListener('click', closeNav);
+      backdrop.addEventListener('click', closeNav);
+
+      var toast = document.getElementById('profile-toast');
+      var toastMsg = document.getElementById('profile-toast-msg');
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+        setTimeout(function () { toast.classList.add('hidden'); }, 2400);
+      }
+
+      var editPanel = document.getElementById('edit-panel');
+      var editBtnText = document.getElementById('edit-btn-text');
+      document.getElementById('toggle-edit-btn').addEventListener('click', function () {
+        var isHidden = editPanel.classList.contains('hidden');
+        editPanel.classList.toggle('hidden', !isHidden);
+        editBtnText.textContent = isHidden ? 'Close Editor' : 'Edit Profile';
+      });
+
+      document.getElementById('save-profile-btn').addEventListener('click', function () {
+        document.getElementById('profile-bio').textContent = document.getElementById('bio-input').value;
+        document.getElementById('visibility-label').textContent = document.getElementById('visibility-select').value;
+        editPanel.classList.add('hidden');
+        editBtnText.textContent = 'Edit Profile';
+        showToast('Profile and privacy settings saved.');
+      });
+
+      document.querySelectorAll('.teach-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var isTeach = btn.textContent.indexOf('Willing to Teach') !== -1;
+          btn.innerHTML = isTeach
+            ? '<span class="material-symbols-outlined text-[14px]">school</span><span>Practice Only</span>'
+            : '<span class="material-symbols-outlined text-[14px]">check_circle</span><span>Willing to Teach</span>';
+          btn.className = isTeach
+            ? 'teach-toggle self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm'
+            : 'teach-toggle self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container border border-electric-violet/50 text-on-primary-container font-label text-label-sm';
+          showToast('Skill teaching preference updated.');
+        });
+      });
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('neural-bg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var nodes = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+        for (var i = 0; i < 32; i++) {
+          nodes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.5 + 1.2, color: i % 2 === 0 ? '#3B82F6' : '#45DFA4' });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (!reducedMotion) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > canvas.width) n.vx *= -1; if (n.y < 0 || n.y > canvas.height) n.vy *= -1; }
+            for (var j = i + 1; j < nodes.length; j++) {
+              var m = nodes[j];
+              var dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 150) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.strokeStyle = 'rgba(59, 130, 246, ' + (1 - dist / 150) * 0.28 + ')'; ctx.lineWidth = 1; ctx.stroke(); }
+            }
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
+          }
+          if (!reducedMotion) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeConnect Messaging — SkillForge AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true"></canvas>
+  <div class="relative z-10 min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-background/80 lg:hidden"></div>
+
+    <!-- Persistent Student Sidebar -->
+    <aside id="student-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-surface border-r border-outline-variant flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-5 flex flex-col gap-6">
+        <div class="flex items-center justify-between">
+          <a href="../landing-page/PublicLandingPage.html" class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-primary-container border border-electric-violet/50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-cyan text-[18px]">hub</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface">SkillForge AI</span>
+          </a>
+          <button id="close-sidebar" type="button" aria-label="Close sidebar" class="lg:hidden text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Student Navigation" class="flex flex-col gap-1">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">dashboard</span><span>Overview</span>
+          </a>
+          <a href="../student-profile/StudentProfile.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">person</span><span>My Profile</span>
+          </a>
+          <a href="../explore-students/ExploreStudents.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">travel_explore</span><span>Explore Students</span>
+          </a>
+          <a href="../ai-matching/AISkillMatching.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome</span><span>AI Skill Matching</span>
+          </a>
+          <a href="../skill-exchange/SkillExchange.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">swap_horiz</span><span>Skill Exchange</span>
+          </a>
+          <a href="../connections/Connections.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">diversity_3</span><span>Connections</span>
+          </a>
+          <a href="../messaging/SafeMessaging.html" class="flex items-center justify-between px-3 py-2 rounded bg-primary-container border border-electric-violet/50 text-on-primary-container font-label text-label-md">
+            <span class="flex items-center gap-3"><span class="material-symbols-outlined text-[18px]">chat</span><span>Messages</span></span>
+            <span class="px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">2</span>
+          </a>
+          <a href="../mentorship/Mentorship.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">school</span><span>Mentorship</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">groups</span><span>TeamForge</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">folder_managed</span><span>Project Hub</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors">
+            <span class="material-symbols-outlined text-[18px]">verified</span><span>Proof of Work</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-outline-variant">
+        <div class="bg-surface-container rounded-md p-3 border border-outline-variant flex items-center justify-between gap-2">
+          <div>
+            <p class="font-label text-label-sm text-on-surface">SafeConnect</p>
+            <p class="font-mono text-label-sm text-cyan">Private · Encrypted UI</p>
+          </div>
+          <span class="material-symbols-outlined text-cyan text-[18px]">shield</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-gutter-md md:px-gutter-lg flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="open-sidebar" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <span class="font-headline text-title-md text-on-surface">Messages</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-surface-container border border-outline-variant font-mono text-label-sm text-on-surface-variant inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-cyan text-[14px]">verified_user</span>
+            <span>Protected by SafeConnect</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="notif-btn" type="button" aria-label="Notifications (3 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-electric-violet transition-colors">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">3</span>
+          </button>
+          <a href="../student-profile/StudentProfile.html" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB60msE43TXVY1BYyYsYD9p86wMuJvNOwK9M60gagafdGEj-Bb_dmTXdQpUra4VBG4d2tGywk0Bl0GZ0v-SFYRoTaaFiC1kDTb1xZAUChlaKGPRWeUSKhNZMlA8LxV7FQjg_b1EsjI4aDDgTgC4ifmcvIdzzdCo_eIiJuspUX50B4IuV7XNula32rB7VT50OqVCcJcOa01bqTkGCbUZ8EEmSEeDuyjYpQZPXYSEqH_cKkN_E8M" alt="Maya Lin" class="w-7 h-7 rounded-full object-cover">
+            <span class="hidden sm:inline font-label text-label-md text-on-surface">Maya Lin</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Messaging Shell -->
+      <main class="flex-1 p-gutter-md md:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-4">
+
+        <!-- Toast -->
+        <div id="msg-toast" class="hidden rounded-lg bg-surface-container border border-cyan px-4 py-3 flex items-center justify-between gap-3" role="status">
+          <span id="msg-toast-text" class="font-body text-body-md text-on-surface">Action completed.</span>
+          <button id="close-msg-toast" type="button" aria-label="Dismiss" class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- Left Sidebar: Connected Conversations -->
+          <section aria-label="Conversations" class="lg:col-span-4 bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-4">
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+              <input id="conv-search" type="search" placeholder="Search conversations..." class="w-full rounded bg-surface-container-low border border-outline-variant pl-9 pr-3 py-2 text-body-md text-on-surface placeholder:text-outline focus:border-cyan focus-visible:ring-2 focus-visible:ring-cyan focus:outline-none">
+            </div>
+
+            <div id="conv-list" class="flex flex-col gap-2">
+              <button type="button" data-conv="aarav" class="conv-item w-full text-left p-3 rounded-lg bg-primary-container/60 border border-electric-violet/70 flex items-center gap-3">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcrgOnWVpWGinx9Lj3-LB5j8zTUf8rPHtvDJzMdWxbfzYMjUxZulBgef0-CBQEx_C_sOhbaE4QYWeDDQUCGMbDMsrkEhneG3Dn4J9UTo_9A27DpmfNCw7wNnt01c6KDeWYeAn8UbjDW_XvO_2sVPxM_xu-BuJ1rSMyzMdPsPPAlKUR09kBwhUCuifxnqaTOR1j_kLM8cgq_hsU_agYz6Yxe3l0TdfhZaP--Zs03DAIINCJaRns" alt="Aarav Mehta" class="w-11 h-11 rounded-full object-cover">
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-cyan border-2 border-surface"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-headline text-title-md text-on-surface">Aarav Mehta</span>
+                    <span class="font-mono text-label-sm text-on-surface-variant">2m</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-primary-container truncate">Pushed the FastAPI auth PR + diagram!</p>
+                </div>
+              </button>
+
+              <button type="button" data-conv="priya" class="conv-item w-full text-left p-3 rounded-lg bg-surface border border-outline-variant hover:border-electric-violet flex items-center gap-3 transition-colors">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrALJK1Htlf6lex2RVi6Y5hrLHA9kPS0ui_MqY4zLeB3c8odeC57KA2xqZuiYDRuHicTrkSv0bUGWImT6c5NBD4gs8FTNcty-aAVCMoKdKARHHUYh5Qcqn3Vnee9BkCpFOFGy9ui2w_YFxw3Gj1goT5zKkuoXaBnJlTAPRYfR8VwB9A5ew2T0qKuHHch1_DcTy84KgbB0rkUntCRqPYfW2BxKDJhETuWoK1IqJxh9jzinswgTJHA" alt="Priya Nair" class="w-11 h-11 rounded-full object-cover">
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-cyan border-2 border-surface"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-headline text-title-md text-on-surface">Priya Nair</span>
+                    <span class="font-mono text-label-sm text-on-surface-variant">1h</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant truncate">Can we review the Figma token spec?</p>
+                </div>
+                <span class="px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">2</span>
+              </button>
+
+              <button type="button" data-conv="lucas" class="conv-item w-full text-left p-3 rounded-lg bg-surface border border-outline-variant hover:border-electric-violet flex items-center gap-3 transition-colors">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBWVuCv27M-jbex67dfjHEBQSn_1pS8k0702X-v_UE06tLxRcLr6WV5--idYqoYNZ5Dt8ep2sg-Dv443_rJO9wwIuuwT5u3lEylP0l6u7BsDMwMHRJb0ZhmRY00HPMQK8vARJrna4Cu33oUcW4T1q_PSbAf05wVTwv9EjSKEsmKMoRENIHvYTvGwnh_BVqma0jYtCu8rpl0Eiqw_ePEMvUbDv3DbWO8UmgYrC9-Y_hc_eN4Fckf" alt="Lucas Weber" class="w-11 h-11 rounded-full object-cover">
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-outline border-2 border-surface"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-headline text-title-md text-on-surface">Lucas Weber</span>
+                    <span class="font-mono text-label-sm text-on-surface-variant">Yesterday</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant truncate">Rust WASM benchmark looks solid.</p>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Main Chat Area -->
+          <section aria-label="Active Conversation" class="lg:col-span-8 bg-surface-container border border-outline-variant rounded-xl flex flex-col justify-between overflow-hidden">
+
+            <!-- Chat Header -->
+            <div class="p-4 border-b border-outline-variant bg-surface/80 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img id="chat-avatar" src="https://lh3.googleusercontent.com/aida/ALJJyrAcrgOnWVpWGinx9Lj3-LB5j8zTUf8rPHtvDJzMdWxbfzYMjUxZulBgef0-CBQEx_C_sOhbaE4QYWeDDQUCGMbDMsrkEhneG3Dn4J9UTo_9A27DpmfNCw7wNnt01c6KDeWYeAn8UbjDW_XvO_2sVPxM_xu-BuJ1rSMyzMdPsPPAlKUR09kBwhUCuifxnqaTOR1j_kLM8cgq_hsU_agYz6Yxe3l0TdfhZaP--Zs03DAIINCJaRns" alt="Aarav Mehta" class="w-11 h-11 rounded-full object-cover border border-cyan/60">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h1 id="chat-name" class="font-headline text-title-lg text-on-surface">Aarav Mehta</h1>
+                    <span class="px-2 py-0.5 rounded-full bg-secondary-container border border-cyan/60 font-label text-label-sm text-on-secondary-container">Connected</span>
+                  </div>
+                  <p id="chat-status" class="font-body text-body-sm text-cyan flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-cyan"></span>
+                    <span>Online · MIT Computer Science</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Safety Actions -->
+              <div class="flex items-center gap-2">
+                <button id="simulate-flag-btn" type="button" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors">
+                  Test SafeConnect Notice
+                </button>
+                <button id="report-user-btn" type="button" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-error-container hover:border-error font-label text-label-sm transition-colors">
+                  Report User
+                </button>
+                <button id="block-user-btn" type="button" class="px-3 py-1.5 rounded bg-error-container border border-error/60 text-on-error-container font-label text-label-sm transition-colors">
+                  Block User
+                </button>
+              </div>
+            </div>
+
+            <!-- SafeConnect Context-Aware Moderation Notice (toggled or shown on flagged item) -->
+            <div id="safeconnect-notice" class="hidden mx-4 mt-4 p-4 rounded-lg bg-surface border border-warning/70 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-warning text-[20px]">shield_person</span>
+                  <span class="font-headline text-title-md text-on-surface">SafeConnect Context Check</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-surface-container-high border border-warning/60 font-mono text-label-sm text-warning">FLAGGED FOR REVIEW</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+                SafeConnect noticed repeated unsolicited outreach language. Friendly casual chat is never flagged—only potential harassment, threats, spam, or repeated unwanted contact. Private messages remain invisible to other students and recruiters; only authorized moderators review reported threads.
+              </p>
+              <div class="flex items-center gap-2 pt-1">
+                <button id="submit-admin-review" type="button" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Escalate to Moderator Review</button>
+                <button id="dismiss-safeconnect" type="button" class="px-3 py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">Dismiss</button>
+              </div>
+            </div>
+
+            <!-- Message History -->
+            <div id="chat-messages" class="p-5 flex flex-col gap-4 max-h-[480px] overflow-y-auto">
+              <div class="flex items-center gap-3 my-1">
+                <div class="flex-1 h-px bg-outline-variant"></div>
+                <span class="font-mono text-label-sm text-on-surface-variant">Today · Dec 02, 2026</span>
+                <div class="flex-1 h-px bg-outline-variant"></div>
+              </div>
+
+              <!-- Incoming casual message -->
+              <div class="flex items-start gap-3 max-w-xl">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcrgOnWVpWGinx9Lj3-LB5j8zTUf8rPHtvDJzMdWxbfzYMjUxZulBgef0-CBQEx_C_sOhbaE4QYWeDDQUCGMbDMsrkEhneG3Dn4J9UTo_9A27DpmfNCw7wNnt01c6KDeWYeAn8UbjDW_XvO_2sVPxM_xu-BuJ1rSMyzMdPsPPAlKUR09kBwhUCuifxnqaTOR1j_kLM8cgq_hsU_agYz6Yxe3l0TdfhZaP--Zs03DAIINCJaRns" alt="Aarav Mehta" class="w-8 h-8 rounded-full object-cover shrink-0">
+                <div class="flex flex-col gap-1">
+                  <div class="p-3.5 rounded-xl rounded-tl-sm bg-surface border border-outline-variant">
+                    <p class="font-body text-body-md text-on-surface">Hey Maya! Coffee helped a ton today—just finished the Python FastAPI auth endpoints for our CampusGrid task.</p>
+                  </div>
+                  <div class="flex items-center gap-3 px-1">
+                    <span class="font-mono text-label-sm text-on-surface-variant">10:14 AM</span>
+                    <button type="button" class="report-msg-btn font-label text-label-sm text-on-surface-variant hover:text-on-error-container">Report Message</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Outgoing task message + shared project link -->
+              <div class="flex flex-col items-end gap-1 ml-auto max-w-xl">
+                <div class="p-3.5 rounded-xl rounded-tr-sm bg-primary-container border border-electric-violet/60 flex flex-col gap-2.5">
+                  <p class="font-body text-body-md text-on-primary-container">Awesome! Here is the updated neural graph preview and the Proof-of-Work PR link for review.</p>
+                  <a href="../student-profile/StudentProfile.html" class="p-2.5 rounded-lg bg-surface/90 border border-outline-variant flex items-center justify-between gap-3 hover:border-cyan transition-colors">
+                    <div class="flex items-center gap-2.5">
+                      <span class="material-symbols-outlined text-cyan text-[18px]">link</span>
+                      <div>
+                        <p class="font-label text-label-md text-on-surface">CampusGrid · Task #42 Proof-of-Work</p>
+                        <p class="font-mono text-label-sm text-on-surface-variant">skillforge.ai/projects/campusgrid-pr42</p>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined text-on-surface-variant text-[16px]">open_in_new</span>
+                  </a>
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAW-wTRVgynomXbhPB3EgQZQ9xHDM4k0J5QftkXqb_wwqMd4TPkNKsVIoYH_Pk5tL8g4-60dNPiNkKJqx5U-e0gzb28ahiU0IkHpok6hT2Kf7wjkHGxY80h8PVYXUjN7WiQspGbPiCojpKDlQx4SpwjjJ50upE2Gv3dzTkqXfjayqrWeeWNLPgz8WQA8ehJYU96AEhMB_gQFlsN2UHJQ8LinJrGDTp_T1X4_aqvjcQ4IdjyaICCJlwN4gDZ2K48yQ" alt="Neural network architecture preview" class="w-full h-36 object-cover rounded-lg border border-outline-variant">
+                </div>
+                <div class="flex items-center gap-2 px-1">
+                  <span class="font-mono text-label-sm text-on-surface-variant">10:18 AM</span>
+                  <span class="material-symbols-outlined text-cyan text-[15px]" title="Read">done_all</span>
+                </div>
+              </div>
+
+              <!-- Incoming document attachment -->
+              <div class="flex items-start gap-3 max-w-xl">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAcrgOnWVpWGinx9Lj3-LB5j8zTUf8rPHtvDJzMdWxbfzYMjUxZulBgef0-CBQEx_C_sOhbaE4QYWeDDQUCGMbDMsrkEhneG3Dn4J9UTo_9A27DpmfNCw7wNnt01c6KDeWYeAn8UbjDW_XvO_2sVPxM_xu-BuJ1rSMyzMdPsPPAlKUR09kBwhUCuifxnqaTOR1j_kLM8cgq_hsU_agYz6Yxe3l0TdfhZaP--Zs03DAIINCJaRns" alt="Aarav Mehta" class="w-8 h-8 rounded-full object-cover shrink-0">
+                <div class="flex flex-col gap-1">
+                  <div class="p-3.5 rounded-xl rounded-tl-sm bg-surface border border-outline-variant flex flex-col gap-2">
+                    <p class="font-body text-body-md text-on-surface">Attached the Python study notes PDF for our Thursday skill exchange session.</p>
+                    <div class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant flex items-center gap-2.5">
+                      <span class="material-symbols-outlined text-on-primary-container text-[20px]">description</span>
+                      <div>
+                        <p class="font-label text-label-md text-on-surface">Async_FastAPI_Guide.pdf</p>
+                        <p class="font-mono text-label-sm text-on-surface-variant">1.4 MB · Task Resource</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 px-1">
+                    <span class="font-mono text-label-sm text-on-surface-variant">10:22 AM</span>
+                    <button type="button" class="report-msg-btn font-label text-label-sm text-on-surface-variant hover:text-on-error-container">Report Message</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Composer -->
+            <form id="chat-form" class="p-4 border-t border-outline-variant bg-surface/80 flex items-center gap-2.5">
+              <button type="button" id="attach-file-btn" aria-label="Share file" class="w-10 h-10 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-cyan flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[20px]">attach_file</span>
+              </button>
+              <button type="button" id="attach-link-btn" aria-label="Share project link" class="w-10 h-10 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-cyan flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[20px]">add_link</span>
+              </button>
+              <input id="chat-input" type="text" placeholder="Write a message to Aarav Mehta..." class="flex-1 rounded bg-surface-container-low border border-outline-variant px-4 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:border-cyan focus-visible:ring-2 focus-visible:ring-cyan focus:outline-none">
+              <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-electric-violet font-label text-label-md transition-colors">
+                <span>Send</span>
+                <span class="material-symbols-outlined text-[18px]">send</span>
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <footer class="pt-2 flex flex-wrap items-center justify-between gap-2 text-body-sm text-on-surface-variant">
+          <span>Interactive prototype interface — messaging, SafeConnect AI moderation, and moderator review are simulated demonstrations.</span>
+          <span class="font-mono text-label-sm text-on-primary-container">Protected by SafeConnect</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('student-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar').addEventListener('click', function () {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      });
+      function closeNav() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('close-sidebar').addEventListener('click', closeNav);
+      backdrop.addEventListener('click', closeNav);
+
+      var toast = document.getElementById('msg-toast');
+      var toastText = document.getElementById('msg-toast-text');
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.remove('hidden');
+      }
+      document.getElementById('close-msg-toast').addEventListener('click', function () { toast.classList.add('hidden'); });
+
+      var safeNotice = document.getElementById('safeconnect-notice');
+      document.getElementById('simulate-flag-btn').addEventListener('click', function () {
+        safeNotice.classList.toggle('hidden');
+      });
+      document.getElementById('dismiss-safeconnect').addEventListener('click', function () {
+        safeNotice.classList.add('hidden');
+      });
+      document.getElementById('submit-admin-review').addEventListener('click', function () {
+        safeNotice.classList.add('hidden');
+        showToast('Reported thread queued for authorized SafeConnect moderator review.');
+      });
+      document.getElementById('report-user-btn').addEventListener('click', function () {
+        showToast('Report submitted privately to SafeConnect moderators.');
+      });
+      document.getElementById('block-user-btn').addEventListener('click', function () {
+        showToast('User blocked. They can no longer message you.');
+      });
+      document.querySelectorAll('.report-msg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          safeNotice.classList.remove('hidden');
+          showToast('Message flagged for SafeConnect context check.');
+        });
+      });
+
+      document.getElementById('attach-file-btn').addEventListener('click', function () {
+        showToast('Prototype: File attachment selector ready.');
+      });
+      document.getElementById('attach-link-btn').addEventListener('click', function () {
+        document.getElementById('chat-input').value = 'https://skillforge.ai/projects/campusgrid-pr42';
+      });
+
+      document.getElementById('chat-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('chat-input');
+        var val = input.value.trim();
+        if (!val) return;
+        var container = document.getElementById('chat-messages');
+        var bubble = document.createElement('div');
+        bubble.className = 'flex flex-col items-end gap-1 ml-auto max-w-xl';
+        bubble.innerHTML = '<div class="p-3.5 rounded-xl rounded-tr-sm bg-primary-container border border-electric-violet/60"><p class="font-body text-body-md text-on-primary-container"></p></div>' +
+          '<div class="flex items-center gap-2 px-1"><span class="font-mono text-label-sm text-on-surface-variant">Just now</span><span class="material-symbols-outlined text-cyan text-[15px]">done</span></div>';
+        bubble.querySelector('p').textContent = val;
+        container.appendChild(bubble);
+        container.scrollTop = container.scrollHeight;
+        input.value = '';
+      });
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('neural-bg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var nodes = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+        for (var i = 0; i < 32; i++) {
+          nodes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28, r: Math.random() * 1.5 + 1.2, color: i % 2 === 0 ? '#3B82F6' : '#45DFA4' });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (!reducedMotion) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > canvas.width) n.vx *= -1; if (n.y < 0 || n.y > canvas.height) n.vy *= -1; }
+            for (var j = i + 1; j < nodes.length; j++) {
+              var m = nodes[j];
+              var dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 150) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.strokeStyle = 'rgba(59, 130, 246, ' + (1 - dist / 150) * 0.28 + ')'; ctx.lineWidth = 1; ctx.stroke(); }
+            }
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
+          }
+          if (!reducedMotion) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>

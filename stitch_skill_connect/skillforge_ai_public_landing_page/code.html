@@ -1,0 +1,655 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillForge AI — Learn. Build. Prove. Connect. Grow.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0A0E16',
+        'on-background': '#F8FAFC',
+        'surface': '#111622',
+        'surface-container-low': '#141926',
+        'surface-container': '#1A202F',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2B354D',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#9BA7C2',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#142654',
+        'on-primary-container': '#DBE1FF',
+        'electric-violet': '#3B82F6',
+        'secondary': '#45DFA4',
+        'on-secondary': '#003825',
+        'secondary-container': '#083326',
+        'on-secondary-container': '#BEFFDC',
+        'cyan': '#45DFA4',
+        'outline': '#525C75',
+        'outline-variant': '#273047',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#450A0A',
+        'on-error-container': '#FECACA',
+        'inverse-surface': '#F8FAFC',
+        'inverse-on-surface': '#0A0E16',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '300ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+  <canvas id="neural-bg" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40" aria-hidden="true"></canvas>
+  <div class="relative z-10 min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sticky Translucent Navigation -->
+    <header class="sticky top-0 z-50 bg-surface/85 backdrop-blur-md border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-16 flex items-center justify-between gap-4">
+        <a href="#home" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan rounded-sm">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-electric-violet/50 flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L20 7V17L12 22L4 17V7L12 2Z" stroke="#27D8E8" stroke-width="1.8"></path>
+              <circle cx="12" cy="12" r="3" fill="#815BFF"></circle>
+              <path d="M12 2V9M20 7L14.5 10.5M4 7L9.5 10.5M12 22V15" stroke="#815BFF" stroke-width="1.4" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface tracking-tight">SkillForge AI</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-6">
+          <a href="#home" class="font-label text-label-md text-on-surface hover:text-cyan transition-colors duration-state-change">Home</a>
+          <a href="#problem" class="font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Explore Skills</a>
+          <a href="#how-it-works" class="font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">How It Works</a>
+          <a href="#features" class="font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Features</a>
+          <a href="#projects" class="font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Projects</a>
+          <a href="#events" class="font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Events</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-3">
+          <a href="../student-login/StudentLogin.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center px-4 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Login</span>
+          </a>
+          <a href="../student-register/StudentRegistration.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-electric-violet transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Get Started</span>
+          </a>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-[20px]">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" class="hidden lg:hidden border-t border-outline-variant bg-surface px-gutter-md py-4 flex-col gap-3">
+        <a href="#home" class="py-2 font-label text-label-lg text-on-surface">Home</a>
+        <a href="#problem" class="py-2 font-label text-label-lg text-on-surface-variant">Explore Skills</a>
+        <a href="#how-it-works" class="py-2 font-label text-label-lg text-on-surface-variant">How It Works</a>
+        <a href="#features" class="py-2 font-label text-label-lg text-on-surface-variant">Features</a>
+        <a href="#projects" class="py-2 font-label text-label-lg text-on-surface-variant">Projects</a>
+        <a href="#events" class="py-2 font-label text-label-lg text-on-surface-variant">Events</a>
+        <div class="pt-3 border-t border-outline-variant flex items-center gap-3">
+          <a href="../student-login/StudentLogin.html" class="flex-1 text-center py-2.5 rounded bg-surface-container border border-outline-variant font-label text-label-lg text-on-surface">Login</a>
+          <a href="../student-register/StudentRegistration.html" class="flex-1 text-center py-2.5 rounded bg-primary font-label text-label-lg text-on-primary">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section -->
+      <section id="home" class="relative overflow-hidden border-b border-outline-variant bg-surface/60">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6 flex flex-col gap-6 z-10">
+            <div class="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
+              <span class="w-2 h-2 rounded-full bg-cyan"></span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Learn. Build. Prove. Connect. Grow.</span>
+            </div>
+
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
+              Your Skills Deserve More Than a Resume.
+            </h1>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              Discover your potential. Connect with talented students. Build real projects. Prove what you can do. Find opportunities through your work.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="../student-register/StudentRegistration.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-electric-violet transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Start Building</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+              <a href="#how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-surface-container text-on-surface border border-outline-variant hover:border-cyan transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore the Platform</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Static Hero Showcase Cluster over Neural Background -->
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-surface-container/90 border border-electric-violet/50 rounded-lg p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md">ML</div>
+                  <div>
+                    <p class="font-headline text-label-lg text-on-surface">Maya Lin</p>
+                    <p class="font-body text-body-sm text-on-surface-variant">AI &amp; Systems · Junior</p>
+                  </div>
+                </div>
+                <span class="font-mono text-label-sm text-cyan bg-secondary-container px-2 py-0.5 rounded-full">98%</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">PyTorch</span>
+                <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm">TypeScript</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container/90 border border-outline-variant rounded-lg p-5 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-on-surface-variant">Proof-of-Work Ledger</span>
+                <span class="material-symbols-outlined text-success text-[16px]">verified</span>
+              </div>
+              <p class="font-mono text-mono-md text-on-surface">0x9f4a...82e1</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Peer-reviewed ML Pipeline</p>
+            </div>
+
+            <div class="sm:col-span-2 bg-surface-container/90 border border-cyan/40 rounded-lg p-5 flex items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="material-symbols-outlined text-cyan text-[18px]">hub</span>
+                  <span class="font-label text-label-md text-cyan">TeamForge Active</span>
+                </div>
+                <p class="font-headline text-title-md text-on-surface">CampusGrid Telemetry</p>
+                <p class="font-body text-body-sm text-on-surface-variant">4 builders · 14 verified commits</p>
+              </div>
+              <span class="font-mono text-label-sm text-on-primary-container bg-primary-container px-3 py-1 rounded-full">Live Sprint</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Platform Statistics (Sample Data) -->
+      <section class="border-b border-outline-variant bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-10">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <h2 class="font-headline text-title-lg text-on-surface">Ecosystem Pulse</h2>
+            <span class="font-label text-label-sm text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-full border border-outline-variant">Sample Demonstration Metrics</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5">
+              <p class="font-display text-display-md-mobile md:text-display-md text-on-surface tabular-nums counter" data-target="12480">12,480</p>
+              <p class="font-body text-body-sm text-on-surface-variant mt-1">Verified Student Builders</p>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5">
+              <p class="font-display text-display-md-mobile md:text-display-md text-cyan tabular-nums counter" data-target="3840">3,840</p>
+              <p class="font-body text-body-sm text-on-surface-variant mt-1">Active Skill Exchanges</p>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5">
+              <p class="font-display text-display-md-mobile md:text-display-md text-on-primary-container tabular-nums counter" data-target="1920">1,920</p>
+              <p class="font-body text-body-sm text-on-surface-variant mt-1">Shipped TeamForge Projects</p>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5">
+              <p class="font-display text-display-md-mobile md:text-display-md text-on-surface tabular-nums counter" data-target="46200">46,200</p>
+              <p class="font-body text-body-sm text-on-surface-variant mt-1">Proof-of-Work Artifacts</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- The Problem -->
+      <section id="problem" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-16 lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5">
+            <h2 class="font-headline text-headline-lg text-on-surface mb-4 text-balance">Talented students are invisible behind static resumes.</h2>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Campuses are packed with designers, engineers, researchers, and builders—yet finding the right teammate or proving real execution remains broken.
+            </p>
+          </div>
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <article class="bg-surface-container border border-outline-variant rounded-lg p-6">
+              <span class="material-symbols-outlined text-on-primary-container text-[24px] mb-3">person_search</span>
+              <h3 class="font-headline text-title-lg text-on-surface mb-1.5">Siloed Campus Talent</h3>
+              <p class="font-body text-body-md text-on-surface-variant">CS, design, and business students rarely cross paths outside rigid coursework.</p>
+            </article>
+            <article class="bg-surface-container border border-outline-variant rounded-lg p-6">
+              <span class="material-symbols-outlined text-cyan text-[24px] mb-3">description</span>
+              <h3 class="font-headline text-title-lg text-on-surface mb-1.5">Unverified Bullet Points</h3>
+              <p class="font-body text-body-md text-on-surface-variant">PDF resumes claim skills without showing shipped code, iterations, or peer validation.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How SkillForge AI Works -->
+      <section id="how-it-works" class="border-y border-outline-variant bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-16 lg:py-20">
+          <div class="max-w-2xl mb-12">
+            <h2 class="font-headline text-headline-lg text-on-surface mb-3">How SkillForge AI Works</h2>
+            <p class="font-body text-body-lg text-on-surface-variant">A continuous loop designed to turn curiosity into verifiable execution.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-2">
+              <span class="font-mono text-mono-md text-cyan">01 · Discover</span>
+              <h3 class="font-headline text-title-md text-on-surface">Map Your Skills</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">List what you know and what you want to master next.</p>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-2">
+              <span class="font-mono text-mono-md text-on-primary-container">02 · Connect</span>
+              <h3 class="font-headline text-title-md text-on-surface">AI Skill Matching</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Pair with complementary students for reciprocal learning.</p>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-2">
+              <span class="font-mono text-mono-md text-cyan">03 · Collaborate</span>
+              <h3 class="font-headline text-title-md text-on-surface">Build in TeamForge</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Form balanced squads with clear roles and shared milestones.</p>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-2">
+              <span class="font-mono text-mono-md text-on-primary-container">04 · Prove</span>
+              <h3 class="font-headline text-title-md text-on-surface">Record Proof of Work</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Log shipped artifacts and peer endorsements on your ledger.</p>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col gap-2">
+              <span class="font-mono text-mono-md text-cyan">05 · Grow</span>
+              <h3 class="font-headline text-title-md text-on-surface">Unlock Opportunities</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Stand out to mentors, hackathons, and technical recruiters.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 Core Feature Cards -->
+      <section id="features" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-16 lg:py-20">
+        <div class="max-w-2xl mb-12">
+          <h2 class="font-headline text-headline-lg text-on-surface mb-3">Built for Real Student Execution</h2>
+          <p class="font-body text-body-lg text-on-surface-variant">Eight integrated modules engineered to replace fragmented group chats and static portfolios.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-6 hover:-translate-y-0.5 hover:border-electric-violet transition-all duration-card-lift">
+            <span class="material-symbols-outlined text-on-primary-container text-[24px] mb-3">auto_awesome</span>
+            <h3 class="font-headline text-title-md text-on-surface mb-1.5">AI Skill Matching</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Semantic graph matching pairs builders by complementary strengths and project goals.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-6 hover:-translate-y-0.5 hover:border-cyan transition-all duration-card-lift">
+            <span class="material-symbols-outlined text-cyan text-[24px] mb-3">swap_horiz</span>
+            <h3 class="font-headline text-title-md text-on-surface mb-1.5">Reciprocal Skill Exchange</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Teach React in exchange for Figma or Python—structured peer-to-peer learning sessions.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-6 hover:-translate-y-0.5 hover:border-electric-violet transition-all duration-card-lift">
+            <span class="material-symbols-outlined text-on-primary-container text-[24px] mb-3">folder_managed</span>
+            <h3 class="font-headline text-title-md text-on-surface mb-1.5">Project Hub</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Showcase live prototypes, architecture notes, and open contributor roles in one workspace.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-6 hover:-translate-y-0.5 hover:border-cyan transition-all duration-card-lift">
+            <span class="material-symbols-outlined text-cyan text-[24px] mb-3">groups</span>
+            <h3 class="font-headline text-title-md text-on-surface mb-1.5">TeamForge</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Assemble balanced hackathon and capstone teams with task ownership and velocity tracking.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-6 hover:-translate-y-0.5 hover:border-electric-violet transition-all duration-card-lift">
+            <span class="material-symbols-outlined text-on-primary-container text-[24px] mb-3">verified_user</span>
+            <h3 class="font-headline text-title-md text-on-surface mb-1.5">Proof-of-Work Ledger</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Every shipped milestone, design review, and demo becomes a verifiable credential.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-6 hover:-translate-y-0.5 hover:border-cyan transition-all duration-card-lift">
+            <span class="material-symbols-outlined text-cyan text-[24px] mb-3">school</span>
+            <h3 class="font-headline text-title-md text-on-surface mb-1.5">Mentorship Network</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Connect with senior builders, alumni, and domain leads for targeted code and portfolio reviews.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-6 hover:-translate-y-0.5 hover:border-electric-violet transition-all duration-card-lift">
+            <span class="material-symbols-outlined text-on-primary-container text-[24px] mb-3">campaign</span>
+            <h3 class="font-headline text-title-md text-on-surface mb-1.5">SkillForge Broadcast</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Real-time campus announcements, hackathon drops, and team-up calls without noise.</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded-lg p-6 hover:-translate-y-0.5 hover:border-cyan transition-all duration-card-lift">
+            <span class="material-symbols-outlined text-cyan text-[24px] mb-3">shield</span>
+            <h3 class="font-headline text-title-md text-on-surface mb-1.5">AI Resource Safety</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Automated link and file scanning ensures shared study kits and repositories stay safe.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Featured Student Projects & How Teamwork Works -->
+      <section id="projects" class="border-y border-outline-variant bg-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-16 lg:py-20">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <h2 class="font-headline text-headline-lg text-on-surface mb-2">Featured Student Projects</h2>
+              <p class="font-body text-body-md text-on-surface-variant">Sample builds from student teams collaborating across engineering and design.</p>
+            </div>
+            <a href="../student-register/StudentRegistration.html" class="font-label text-label-lg text-cyan hover:underline inline-flex items-center gap-1">
+              <span>Launch a Project</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+            <article class="bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Verified Build</span>
+                  <span class="font-mono text-label-sm text-on-surface-variant">4 Members</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-surface mb-2">NeuroNotes AI</h3>
+                <p class="font-body text-body-md text-on-surface-variant">Real-time lecture graph synthesizer turning STEM recordings into interactive concept maps.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant">
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">Python</span>
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">React</span>
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">WebRTC</span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">TeamForge</span>
+                  <span class="font-mono text-label-sm text-on-surface-variant">3 Members</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-surface mb-2">EcoWatt Campus Grid</h3>
+                <p class="font-body text-body-md text-on-surface-variant">IoT dorm energy telemetry dashboard optimizing HVAC schedules across engineering halls.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant">
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">Embedded C++</span>
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">Tailwind</span>
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">TimescaleDB</span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Hackathon Winner</span>
+                  <span class="font-mono text-label-sm text-on-surface-variant">5 Members</span>
+                </div>
+                <h3 class="font-headline text-title-lg text-on-surface mb-2">SignBridge Vision</h3>
+                <p class="font-body text-body-md text-on-surface-variant">Low-latency ASL gesture translation overlay built for live student study rooms.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant">
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">MediaPipe</span>
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">Next.js</span>
+                <span class="px-2.5 py-1 rounded bg-surface-container-high font-label text-label-sm text-on-surface-variant">Figma</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- How Teamwork Works -->
+          <div class="bg-surface-container-low border border-outline-variant rounded-xl p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-5">
+              <h3 class="font-headline text-headline-md text-on-surface mb-2">How Teamwork Works in TeamForge</h3>
+              <p class="font-body text-body-md text-on-surface-variant">No more ghosted group chats. TeamForge structures every student build around clear role ownership, sprint milestones, and peer-verified proof of work.</p>
+            </div>
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-surface-container border border-outline-variant rounded-lg p-4">
+                <p class="font-label text-label-md text-cyan mb-1">1. Role Balance</p>
+                <p class="font-body text-body-sm text-on-surface-variant">AI checks skill coverage across frontend, backend, ML, and design.</p>
+              </div>
+              <div class="bg-surface-container border border-outline-variant rounded-lg p-4">
+                <p class="font-label text-label-md text-on-primary-container mb-1">2. Sprint Tasks</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Assign deliverables with transparent deadlines and live progress.</p>
+              </div>
+              <div class="bg-surface-container border border-outline-variant rounded-lg p-4">
+                <p class="font-label text-label-md text-cyan mb-1">3. Peer Ledger</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Every shipped milestone mints verified proof on each member&#39;s profile.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Upcoming Hackathons & Events Preview -->
+      <section id="events" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-16 lg:py-20">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface mb-2">Upcoming Hackathons &amp; Events</h2>
+            <p class="font-body text-body-md text-on-surface-variant">Join live build sprints, skill exchange jams, and campus demo nights.</p>
+          </div>
+          <a href="../student-login/StudentLogin.html" class="font-label text-label-lg text-on-primary-container hover:underline inline-flex items-center gap-1">
+            <span>Sign in to Register</span>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p class="font-mono text-label-sm text-cyan mb-2">DEC 14 · 48H HACKATHON</p>
+              <h3 class="font-headline text-title-lg text-on-surface mb-2">Fusion Beasts Winter Buildathon</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Form cross-disciplinary teams via TeamForge and ship an AI-assisted campus tool in 48 hours.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant">
+              <span class="font-body text-body-sm text-on-surface-variant">240 Registered</span>
+              <a href="../student-register/StudentRegistration.html" class="px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-electric-violet transition-colors">Reserve Seat</a>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p class="font-mono text-label-sm text-on-primary-container mb-2">DEC 19 · SKILL JAM</p>
+              <h3 class="font-headline text-title-lg text-on-surface mb-2">Design Systems × FastAPI Exchange</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Reciprocal 90-minute workshop pairing UI designers with backend engineers.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant">
+              <span class="font-body text-body-sm text-on-surface-variant">85 Registered</span>
+              <a href="../student-register/StudentRegistration.html" class="px-3.5 py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md hover:border-cyan transition-colors">Join Jam</a>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p class="font-mono text-label-sm text-cyan mb-2">JAN 08 · DEMO NIGHT</p>
+              <h3 class="font-headline text-title-lg text-on-surface mb-2">Proof-of-Work Showcase</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Present verified TeamForge projects to alumni founders and technical mentors.</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-outline-variant">
+              <span class="font-body text-body-sm text-on-surface-variant">160 Registered</span>
+              <a href="../student-register/StudentRegistration.html" class="px-3.5 py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md hover:border-cyan transition-colors">Apply to Pitch</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Call To Action -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg pb-20">
+        <div class="rounded-xl bg-gradient-to-r from-primary-container via-surface-container to-secondary-container border border-electric-violet/40 p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="max-w-xl">
+            <h2 class="font-headline text-headline-lg text-on-surface mb-2">Ready to prove what you can build?</h2>
+            <p class="font-body text-body-lg text-on-surface-variant">Create your SkillForge AI profile with your college email and match with builders today.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="../student-register/StudentRegistration.html" class="px-6 py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-electric-violet transition-colors">Start Building</a>
+            <a href="../student-login/StudentLogin.html" class="px-6 py-3 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-lg hover:border-cyan transition-colors">Student Login</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Premium Footer -->
+    <footer class="border-t border-outline-variant bg-surface">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2 flex flex-col gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-primary-container border border-electric-violet/50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-cyan text-[18px]">hub</span>
+            </div>
+            <span class="font-headline text-title-lg text-on-surface">SkillForge AI</span>
+          </div>
+          <p class="font-body text-body-md text-on-surface-variant max-w-md">
+            Learn. Build. Prove. Connect. Grow. Built by Team Fusion Beasts (originally Skill-Connect) for ambitious student builders.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h3 class="font-headline text-title-md text-on-surface mb-1">Platform</h3>
+          <a href="#features" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">AI Skill Matching</a>
+          <a href="#features" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">TeamForge &amp; Project Hub</a>
+          <a href="#features" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Proof-of-Work Ledger</a>
+          <a href="#events" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Hackathons &amp; Events</a>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h3 class="font-headline text-title-md text-on-surface mb-1">Access</h3>
+          <a href="../student-login/StudentLogin.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Student Login</a>
+          <a href="../student-register/StudentRegistration.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Create Student Account</a>
+          <a href="../student-dashboard/StudentDashboard.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Student Dashboard</a>
+          <a href="../admin-dashboard/AdminDashboard.html" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Admin Portal</a>
+        </div>
+      </div>
+      <div class="border-t border-outline-variant py-5 px-gutter-md md:px-gutter-lg max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span class="font-body text-body-sm text-on-surface-variant">© 2026 SkillForge AI · Team Fusion Beasts. Demonstration foundation.</span>
+        <span class="font-mono text-label-sm text-on-surface-variant">Dark-First Design System v1.0</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var isHidden = menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', !isHidden);
+          menu.classList.toggle('flex', isHidden);
+          btn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('neural-bg');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var nodes = [];
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+        for (var i = 0; i < 36; i++) {
+          nodes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.28,
+            vy: (Math.random() - 0.5) * 0.28,
+            r: Math.random() * 1.5 + 1.2,
+            color: i % 2 === 0 ? '#3B82F6' : '#45DFA4'
+          });
+        }
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (!reducedMotion) {
+              n.x += n.vx;
+              n.y += n.vy;
+              if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+              if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+            }
+            for (var j = i + 1; j < nodes.length; j++) {
+              var m = nodes[j];
+              var dist = Math.hypot(n.x - m.x, n.y - m.y);
+              if (dist < 150) {
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(m.x, m.y);
+                ctx.strokeStyle = 'rgba(59, 130, 246, ' + (1 - dist / 150) * 0.28 + ')';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = n.color;
+            ctx.fill();
+          }
+          if (!reducedMotion) requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    })();
+  </script>
+
+
+</body></html>
