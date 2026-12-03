@@ -68,14 +68,29 @@ export const RouteNavigatorModal: React.FC = () => {
                   {STITCH_ROUTES.length} Stitch-exported screens wired to React Router. No backend connected yet.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close navigator"
-                className="w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface flex items-center justify-center"
-              >
-                <span className="material-symbols-outlined text-[20px]">close</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem('sf_auth_token');
+                    localStorage.removeItem('sf_admin_token');
+                    localStorage.removeItem('sf_reg_session_id');
+                    setOpen(false);
+                    navigate('/login');
+                  }}
+                  className="px-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:border-error text-on-surface-variant hover:text-on-error-container font-label text-label-sm"
+                >
+                  Logout / Reset Session
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close navigator"
+                  className="w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface flex items-center justify-center"
+                >
+                  <span className="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              </div>
             </div>
 
             <div className="p-4 border-b border-outline-variant bg-surface-container-low">
