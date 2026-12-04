@@ -5,12 +5,23 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { NeuralBackground } from '../components/ui/NeuralBackground';
 import { useAuth } from '../context/AuthContext';
+import { useLivePersonDetection } from '../hooks/useLivePersonDetection';
+import { useLiveHeadMovement } from '../hooks/useLiveHeadMovement';
+import { useBrowserVisibilityMonitor } from '../hooks/useBrowserVisibilityMonitor';
 import {
   AssessmentItem,
+  type AssessmentIntegrityEventItem,
+  type IntegrityEventType,
   RegistrationSession,
   registrationApi,
   storage,
 } from '../services/registrationApi';
+
+function formatElapsedTime(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 export const MandatoryAssessmentPage: React.FC = () => {
   const navigate = useNavigate();
@@ -30,8 +41,21 @@ export const MandatoryAssessmentPage: React.FC = () => {
   // Camera state (preview-only; never recorded, uploaded, or stored)
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const [activeStream, setActiveStream] = useState<MediaStream | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraDisconnected, setCameraDisconnected] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [integrityEvents, setIntegrityEvents] = useState<AssessmentIntegrityEventItem[]>([]);
+  const [explainingEventId, setExplainingEventId] = useState<string | null>(null);
+  const [explanationText, setExplanationText] = useState('');
+  const [savingExplanation, setSavingExplanation] = useState(false);
+
+  const startedLoggedRef = useRef<string | null>(null);
+  const prevStatusRef = useRef<string>('DETECTION_UNAVAILABLE');
+  const prevModelErrorRef = useRef<string | null>(null);
+  const activeAssessmentIdRef = useRef<string | undefined>(undefined);
+  activeAssessmentIdRef.current = assessments[activeIdx]?.id;
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -41,8 +65,162 @@ export const MandatoryAssessmentPage: React.FC = () => {
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    setActiveStream(null);
     setCameraActive(false);
   }, []);
+
+  const allSubmitted =
+    assessments.length > 0 && assessments.every((a) => a.status === 'SUBMITTED');
+  const needsCameraCheck = Boolean(
+    session && session.cameraRequired && session.cameraStatus === 'PENDING' && !allSubmitted
+  );
+
+  const refreshEvents = useCallback(async (sessId: string) => {
+    try {
+      const res = await registrationApi.getIntegrityEvents(sessId);
+      setIntegrityEvents(res.events);
+    } catch {
+      // Non-fatal
+    }
+  }, []);
+
+  const logEvent = useCallback(
+    (
+      sessId: string,
+      eventType: IntegrityEventType,
+      metadata?: Record<string, string | number | boolean>,
+      assessmentId?: string
+    ) => {
+      registrationApi
+        .recordIntegrityEvent(sessId, {
+          eventType,
+          assessmentId,
+          metadata,
+        })
+        .then(() => refreshEvents(sessId))
+        .catch(() => null);
+    },
+    [refreshEvents]
+  );
+
+  const liveDetection = useLivePersonDetection({
+    videoRef,
+    stream: activeStream,
+    monitoringActive:
+      Boolean(session) &&
+      cameraActive &&
+      !allSubmitted &&
+      session?.cameraStatus === 'GRANTED',
+    monitoringCompleted: allSubmitted || session?.status === 'COMPLETED',
+    onCameraDisconnected: () => {
+      stopCamera();
+      setCameraDisconnected(true);
+      if (session) {
+        logEvent(session.id, 'CAMERA_DISCONNECTED', { cameraStatus: 'DISCONNECTED' });
+      }
+    },
+  });
+
+  // Log ASSESSMENT_STARTED once question interface becomes active
+  useEffect(() => {
+    if (!session || needsCameraCheck || allSubmitted) return;
+    if (startedLoggedRef.current !== session.id) {
+      startedLoggedRef.current = session.id;
+      logEvent(session.id, 'ASSESSMENT_STARTED', {
+        cameraStatus: session.cameraStatus,
+      });
+    }
+  }, [session, needsCameraCheck, allSubmitted, logEvent]);
+
+  // Log ZERO_PERSON_WARNING & MULTIPLE_PEOPLE_WARNING on smoothed state transitions
+  useEffect(() => {
+    if (!session || needsCameraCheck || allSubmitted || !cameraActive) return;
+    const next = liveDetection.detectionStatus;
+    const prev = prevStatusRef.current;
+    prevStatusRef.current = next;
+
+    if (next !== prev) {
+      if (next === 'ZERO_PERSON') {
+        logEvent(session.id, 'ZERO_PERSON_WARNING', {
+          detectionStatus: next,
+          personCount: liveDetection.personCount,
+        });
+      } else if (next === 'MULTIPLE_PEOPLE') {
+        logEvent(session.id, 'MULTIPLE_PEOPLE_WARNING', {
+          detectionStatus: next,
+          personCount: liveDetection.personCount,
+        });
+      }
+    }
+  }, [
+    session,
+    needsCameraCheck,
+    allSubmitted,
+    cameraActive,
+    liveDetection.detectionStatus,
+    liveDetection.personCount,
+    logEvent,
+  ]);
+
+  // Log DETECTION_UNAVAILABLE if EfficientDet-Lite0 throws an initialization error
+  useEffect(() => {
+    if (!session || needsCameraCheck || allSubmitted || !cameraActive) return;
+    const err = liveDetection.modelState.error;
+    if (err && err !== prevModelErrorRef.current) {
+      prevModelErrorRef.current = err;
+      logEvent(session.id, 'DETECTION_UNAVAILABLE', {
+        detectionStatus: 'DETECTION_UNAVAILABLE',
+      });
+    }
+  }, [session, needsCameraCheck, allSubmitted, cameraActive, liveDetection.modelState.error, logEvent]);
+
+  const liveHead = useLiveHeadMovement({
+    enabled:
+      Boolean(session) &&
+      cameraActive &&
+      !allSubmitted &&
+      session?.cameraStatus === 'GRANTED',
+    videoRef,
+    stream: activeStream,
+    onIntegritySignal: (signal) => {
+      if (session) {
+        logEvent(
+          session.id,
+          signal.eventType,
+          signal.metadata,
+          activeAssessmentIdRef.current
+        );
+      }
+    },
+  });
+
+  const browserMonitor = useBrowserVisibilityMonitor({
+    enabled: Boolean(session && !needsCameraCheck && !allSubmitted),
+    onEvent: (ev) => {
+      if (session) {
+        logEvent(
+          session.id,
+          ev.eventType,
+          ev.metadata,
+          activeAssessmentIdRef.current
+        );
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (allSubmitted && browserMonitor.isFullscreen) {
+      void browserMonitor.requestExitFullscreen();
+    }
+  }, [allSubmitted, browserMonitor]);
+
+  useEffect(() => {
+    if (!session || needsCameraCheck || allSubmitted) return;
+    const timer = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [session, needsCameraCheck, allSubmitted]);
 
   useEffect(() => {
     return () => stopCamera();
@@ -59,6 +237,7 @@ export const MandatoryAssessmentPage: React.FC = () => {
       const bundle = await registrationApi.getSession(sessionId);
       setSession(bundle.session);
       setAssessments(bundle.assessments);
+      refreshEvents(sessionId);
       const firstPending = bundle.assessments.findIndex((a) => a.status !== 'SUBMITTED');
       setActiveIdx(firstPending >= 0 ? firstPending : 0);
       setQuestionIdx(0);
@@ -88,6 +267,7 @@ export const MandatoryAssessmentPage: React.FC = () => {
   const handleRequestCamera = async () => {
     if (!session) return;
     setCameraError(null);
+    setCameraDisconnected(false);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraError('Camera hardware API is unavailable in this browser.');
       return;
@@ -95,9 +275,11 @@ export const MandatoryAssessmentPage: React.FC = () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       streamRef.current = stream;
+      setActiveStream(stream);
       setCameraActive(true);
       const res = await registrationApi.setCameraStatus(session.id, 'GRANTED');
       setSession({ ...session, cameraStatus: res.cameraStatus });
+      refreshEvents(session.id);
     } catch (err) {
       const name = err instanceof Error ? err.name : '';
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
@@ -115,9 +297,12 @@ export const MandatoryAssessmentPage: React.FC = () => {
   const handleAlternativeCamera = async (mode: 'DENIED_ALTERNATIVE' | 'UNAVAILABLE_ALTERNATIVE') => {
     if (!session) return;
     setErrorMsg(null);
+    setCameraDisconnected(false);
+    stopCamera();
     try {
       const res = await registrationApi.setCameraStatus(session.id, mode);
       setSession({ ...session, cameraStatus: res.cameraStatus });
+      refreshEvents(session.id);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to record alternative confirmation.');
     }
@@ -194,6 +379,7 @@ export const MandatoryAssessmentPage: React.FC = () => {
       } else {
         stopCamera();
       }
+      refreshEvents(session.id);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Submission failed.');
     } finally {
@@ -247,8 +433,98 @@ export const MandatoryAssessmentPage: React.FC = () => {
     );
   }
 
-  const allSubmitted = assessments.length > 0 && assessments.every((a) => a.status === 'SUBMITTED');
-  const needsCameraCheck = session.cameraRequired && session.cameraStatus === 'PENDING' && !allSubmitted;
+  const advisoryEvents = integrityEvents.filter((ev) => ev.severity !== 'INFO');
+  const sessionActivityCard = advisoryEvents.length > 0 && (
+    <Card variant="elevated" className="p-4 space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-label text-label-md uppercase tracking-wider text-on-surface-variant">
+          Session Activity ({advisoryEvents.length})
+        </span>
+        <Badge variant="neutral">Advisory</Badge>
+      </div>
+      <div className="space-y-2 max-h-48 overflow-y-auto">
+        {advisoryEvents.slice(-5).map((ev) => (
+          <div
+            key={ev.id}
+            className="p-2.5 rounded bg-surface-container-low border border-outline-variant space-y-1.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] text-warning">{ev.eventType}</span>
+              <span className="font-mono text-[10px] text-on-surface-variant">
+                {new Date(ev.occurredAt).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </span>
+            </div>
+            <p className="font-body text-body-sm text-on-surface-variant">{ev.description}</p>
+            {ev.studentExplanation ? (
+              <p className="font-body text-body-sm text-cyan">Note: {ev.studentExplanation}</p>
+            ) : explainingEventId === ev.id ? (
+              <form
+                className="flex flex-col gap-1.5 pt-1"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!explanationText.trim() || savingExplanation) return;
+                  setSavingExplanation(true);
+                  try {
+                    await registrationApi.submitEventExplanation(
+                      session.id,
+                      ev.id,
+                      explanationText.trim()
+                    );
+                    setExplainingEventId(null);
+                    setExplanationText('');
+                    await refreshEvents(session.id);
+                  } finally {
+                    setSavingExplanation(false);
+                  }
+                }}
+              >
+                <input
+                  type="text"
+                  value={explanationText}
+                  onChange={(e) => setExplanationText(e.target.value)}
+                  placeholder="Optional context (e.g. technical issue)"
+                  className="rounded bg-surface border border-outline-variant px-2 py-1 text-body-sm text-on-surface"
+                />
+                <div className="flex gap-1.5">
+                  <button
+                    type="submit"
+                    disabled={savingExplanation}
+                    className="px-2 py-1 rounded bg-primary text-on-primary font-label text-[11px]"
+                  >
+                    Save Note
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExplainingEventId(null);
+                      setExplanationText('');
+                    }}
+                    className="px-2 py-1 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-[11px]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setExplainingEventId(ev.id);
+                  setExplanationText('');
+                }}
+                className="font-label text-[11px] text-cyan hover:underline"
+              >
+                Add Explanation / Appeal
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
 
   return (
     <div className="relative min-h-screen bg-background text-on-background font-body antialiased">
@@ -265,12 +541,22 @@ export const MandatoryAssessmentPage: React.FC = () => {
               <Badge variant="primary" dot>
                 {session.status}
               </Badge>
-              {cameraActive && (
-                <Badge variant="success" dot>
-                  Camera On (Preview Only)
+              {!needsCameraCheck && (
+                <Badge variant="neutral">
+                  Timer: {formatElapsedTime(elapsedSeconds)}
                 </Badge>
               )}
-              {!cameraActive && session.cameraStatus !== 'PENDING' && !allSubmitted && (
+              {cameraActive && (
+                <Badge variant="success" dot>
+                  Camera On (Local AI Presence Check)
+                </Badge>
+              )}
+              {cameraDisconnected && !allSubmitted && (
+                <Badge variant="error" dot>
+                  Camera Disconnected
+                </Badge>
+              )}
+              {!cameraActive && !cameraDisconnected && session.cameraStatus !== 'PENDING' && !allSubmitted && (
                 <Badge variant="warning">Approved Alternative Mode</Badge>
               )}
             </div>
@@ -292,6 +578,95 @@ export const MandatoryAssessmentPage: React.FC = () => {
             </div>
           )}
         </header>
+
+        {cameraDisconnected && !allSubmitted && (
+          <div
+            role="alert"
+            className="rounded-md bg-warning/10 border border-warning/50 p-4 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div>
+              <p className="font-label text-label-md text-warning">Camera Stream Disconnected</p>
+              <p className="font-body text-body-sm text-on-surface-variant">
+                Your camera disconnected during the assessment. Reconnect your camera or switch to the approved proctor-free alternative without losing progress.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="primary" icon="videocam" onClick={handleRequestCamera}>
+                Retry Camera
+              </Button>
+              <Button
+                variant="secondary"
+                icon="verified"
+                onClick={() => handleAlternativeCamera('UNAVAILABLE_ALTERNATIVE')}
+              >
+                Use Approved Alternative
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {!needsCameraCheck && !allSubmitted && cameraActive && liveDetection.warningMessage && (
+          <div
+            role="status"
+            data-testid="detection-warning"
+            className="rounded-md bg-warning/10 border border-warning/40 px-4 py-3 flex items-start gap-2.5"
+          >
+            <span className="material-symbols-outlined text-[18px] text-warning mt-0.5">
+              visibility
+            </span>
+            <span className="font-body text-body-sm text-on-surface">
+              {liveDetection.warningMessage}
+            </span>
+          </div>
+        )}
+
+        {!needsCameraCheck && !allSubmitted && cameraActive && liveHead.reminderMessage && (
+          <div
+            role="status"
+            data-testid="head-orientation-reminder"
+            className="rounded-md bg-secondary-container/40 border border-cyan/40 px-4 py-3 flex items-start gap-2.5"
+          >
+            <span className="material-symbols-outlined text-[18px] text-cyan mt-0.5">
+              face
+            </span>
+            <span className="font-body text-body-sm text-on-surface">
+              {liveHead.reminderMessage}
+            </span>
+          </div>
+        )}
+
+        {!needsCameraCheck && !allSubmitted && browserMonitor.visibilityNotice && (
+          <div
+            role="status"
+            data-testid="visibility-notice"
+            className="rounded-md bg-surface-container-high border border-electric-violet/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5">
+              <span className="material-symbols-outlined text-[18px] text-cyan mt-0.5">
+                tab
+              </span>
+              <span className="font-body text-body-sm text-on-surface">
+                {browserMonitor.visibilityNotice}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              {browserMonitor.fullscreenInterrupted &&
+                !browserMonitor.isFullscreen &&
+                browserMonitor.fullscreenSupported && (
+                  <Button
+                    variant="secondary"
+                    icon="fullscreen"
+                    onClick={() => void browserMonitor.requestEnterFullscreen()}
+                  >
+                    Re-enter Fullscreen
+                  </Button>
+                )}
+              <Button variant="tertiary" onClick={browserMonitor.dismissNotice}>
+                Dismiss
+              </Button>
+            </div>
+          </div>
+        )}
 
         {errorMsg && (
           <div
@@ -319,19 +694,23 @@ export const MandatoryAssessmentPage: React.FC = () => {
             <ul className="space-y-2 rounded-md bg-surface-container-low border border-outline-variant p-4 font-body text-body-sm text-on-surface-variant">
               <li className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-cyan text-[16px] mt-0.5">visibility</span>
-                Shows a local live preview and &ldquo;Camera On&rdquo; indicator during your assessment.
+                Shows a local live preview and uses on-device MediaPipe EfficientDet-Lite0 & Face Landmarker to verify presence and approximate head orientation locally.
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-cyan text-[16px] mt-0.5">fullscreen</span>
+                <strong>Tab visibility &amp; fullscreen:</strong> Browser focus transitions and optional fullscreen changes are recorded softly without ever resetting or losing your answers.
               </li>
               <li className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-success text-[16px] mt-0.5">shield</span>
-                <strong>Zero recording or storage:</strong> Footage is never recorded, uploaded, or stored.
+                <strong>Zero recording or storage:</strong> Footage is processed in-memory locally and never recorded, uploaded, or stored.
               </li>
               <li className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-success text-[16px] mt-0.5">no_accounts</span>
-                <strong>No biometrics:</strong> Facial recognition and eye tracking are not used.
+                <strong>No biometrics or auto-fail:</strong> Facial recognition, identity matching, and emotion tracking are never used; detections are advisory only.
               </li>
               <li className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-cyan text-[16px] mt-0.5">stop_circle</span>
-                The camera automatically turns off as soon as your assessments end.
+                The camera and AI model automatically turn off and release memory as soon as your assessments end.
               </li>
             </ul>
 
@@ -399,6 +778,8 @@ export const MandatoryAssessmentPage: React.FC = () => {
               ))}
             </div>
 
+            {sessionActivityCard}
+
             <Button
               variant="primary"
               icon="check_circle"
@@ -460,6 +841,143 @@ export const MandatoryAssessmentPage: React.FC = () => {
                   })}
                 </div>
               </Card>
+
+              {/* Step 4 Live Presence & Monitoring Telemetry Card */}
+              <Card variant="elevated" className="p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-label text-label-md uppercase tracking-wider text-on-surface-variant">
+                    Presence Monitor
+                  </span>
+                  <span className="font-mono text-label-sm text-cyan tabular-nums">
+                    {formatElapsedTime(elapsedSeconds)}
+                  </span>
+                </div>
+
+                <div className="space-y-2 font-body text-body-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-on-surface-variant">Camera Permission</span>
+                    <span className="font-mono text-label-sm text-on-surface">
+                      {cameraDisconnected ? 'DISCONNECTED' : session.cameraStatus}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-on-surface-variant">AI Model Readiness</span>
+                    <span className="font-mono text-label-sm text-cyan">
+                      {session.cameraStatus !== 'GRANTED' || cameraDisconnected
+                        ? 'STANDBY'
+                        : liveDetection.modelState.loading
+                          ? 'LOADING...'
+                          : liveDetection.modelState.ready
+                            ? 'READY'
+                            : liveDetection.modelState.error
+                              ? 'ERROR'
+                              : 'INIT'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-on-surface-variant">Detected Persons</span>
+                    <span
+                      data-testid="detected-person-count"
+                      className="font-mono text-label-sm text-on-surface tabular-nums"
+                    >
+                      {cameraActive ? liveDetection.personCount : '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-on-surface-variant">Detection Status</span>
+                    <Badge
+                      variant={
+                        !cameraActive
+                          ? 'neutral'
+                          : liveDetection.detectionStatus === 'ONE_PERSON'
+                            ? 'success'
+                            : liveDetection.detectionStatus === 'DETECTION_UNAVAILABLE'
+                              ? 'neutral'
+                              : 'warning'
+                      }
+                    >
+                      <span data-testid="detection-status">
+                        {cameraActive ? liveDetection.detectionStatus : 'DETECTION_UNAVAILABLE'}
+                      </span>
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-on-surface-variant">Face Landmarker</span>
+                    <span data-testid="face-landmarker-status" className="font-mono text-label-sm text-cyan">
+                      {session.cameraStatus !== 'GRANTED' || cameraDisconnected
+                        ? 'STANDBY'
+                        : liveHead.modelState.isLoading
+                          ? 'LOADING...'
+                          : liveHead.modelState.isReady
+                            ? 'READY'
+                            : liveHead.modelState.error
+                              ? 'ERROR'
+                              : 'INIT'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-on-surface-variant">Head Monitoring</span>
+                    <Badge
+                      variant={
+                        !cameraActive
+                          ? 'neutral'
+                          : liveHead.status === 'CENTERED' || liveHead.status === 'CALIBRATING'
+                            ? 'success'
+                            : liveHead.status === 'FACE_UNAVAILABLE'
+                              ? 'neutral'
+                              : 'warning'
+                      }
+                    >
+                      <span data-testid="head-monitoring-status">
+                        {cameraActive ? liveHead.status : 'STANDBY'}
+                      </span>
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-on-surface-variant">Tab Visibility</span>
+                    <Badge variant={browserMonitor.tabVisible && browserMonitor.windowFocused ? 'success' : 'warning'}>
+                      <span data-testid="tab-visibility-status">
+                        {!browserMonitor.tabVisible
+                          ? 'HIDDEN'
+                          : !browserMonitor.windowFocused
+                            ? 'UNFOCUSED'
+                            : 'VISIBLE'}
+                      </span>
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-on-surface-variant">Fullscreen</span>
+                    <span data-testid="fullscreen-status" className="font-mono text-label-sm text-on-surface">
+                      {!browserMonitor.fullscreenSupported
+                        ? 'UNSUPPORTED'
+                        : browserMonitor.isFullscreen
+                          ? 'ACTIVE'
+                          : 'OFF'}
+                    </span>
+                  </div>
+                  {browserMonitor.fullscreenSupported && !allSubmitted && (
+                    <Button
+                      variant="tertiary"
+                      icon={browserMonitor.isFullscreen ? 'fullscreen_exit' : 'fullscreen'}
+                      onClick={() =>
+                        void (browserMonitor.isFullscreen
+                          ? browserMonitor.requestExitFullscreen()
+                          : browserMonitor.requestEnterFullscreen())
+                      }
+                      className="w-full mt-1"
+                    >
+                      {browserMonitor.isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+                    </Button>
+                  )}
+                  {!cameraActive && !allSubmitted && session.cameraStatus === 'GRANTED' && (
+                    <Button variant="secondary" icon="videocam" onClick={handleRequestCamera} className="w-full mt-2">
+                      Resume Camera Preview
+                    </Button>
+                  )}
+                </div>
+              </Card>
+
+              {sessionActivityCard}
 
               <Card variant="elevated" className="p-4 space-y-3">
                 <div className="flex items-center justify-between">

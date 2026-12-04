@@ -82,13 +82,34 @@ const SUSPICIOUS_URL_PATTERNS = [
 
 const VIOLENCE_THREAT_PATTERNS = [
   /\b(kill|murder|bomb|shoot|stab|hurt\s+you|beat\s+you|attack|slap|punch|destroy\s+you|doxx|swat)\b/i,
-  /\b(die\s+already|kys|end\s+your\s+life)\b/i,
+  /\b(die\s+already|kys|end\s+your\s+life|go\s+die|hang\s+yourself)\b/i,
+  /\b(i\s+(?:will|am\s+going\s+to|gonna)\s+(?:hurt|harm|beat|break|smash|crush|punch|slap|attack|destroy|hunt)|i'?ll\s+(?:hurt|harm|beat|destroy|smash|punch|slap)\s+you)\b/i,
+  /\b(threaten(?:ing)?\s+you|choke\s+you|burn\s+your|break\s+your\s+(?:bones|legs|face|neck)|kick\s+your\s+ass)\b/i,
 ];
 
 const SEVERE_ABUSE_PATTERNS = [
-  /\b(fuck|fucking|bitch|asshole|bastard|slut|whore|cunt|motherfucker)\b/i,
-  /\b(idiot|stupid|dumb|moron|loser|trash|pathetic)\b/i,
+  /\b(fuck|fucking|fucked|fucker|fck|bitch|bitches|asshole|bastard|bastards|slut|whore|cunt|motherfucker)\b/i,
+  /\b(bullshit|shithead|piece\s+of\s+shit|asshat|dickhead|dumbass|jackass|scumbag|stfu|gtfo)\b/i,
+  /\b(idiot|stupid|dumb|moron|loser|trash|pathetic|worthless|useless|garbage|jerk)\b/i,
+  /\b(shut\s+up|shut\s+the\s+(?:hell|fuck)\s+up|go\s+to\s+hell|you\s+suck|hate\s+you|nobody\s+likes\s+you)\b/i,
 ];
+
+const OBFUSCATED_ABUSE_PATTERNS = [
+  /\bf[\W_]*u[\W_]*c[\W_]*k/i,
+  /\bb[\W_]*i[\W_]*t[\W_]*c[\W_]*h/i,
+  /\ba[\W_]*s[\W_]*s[\W_]*h[\W_]*o[\W_]*l[\W_]*e/i,
+  /\bk[\W_]*i[\W_]*l[\W_]*l\s+y[\W_]*o[\W_]*u/i,
+];
+
+function containsPatternWithMaskNormalization(content: string, patterns: RegExp[]): boolean {
+  if (patterns.some((re) => re.test(content))) return true;
+  const unmasked = content
+    .replace(/@/g, 'a')
+    .replace(/\$/g, 's')
+    .replace(/!/g, 'i')
+    .replace(/0/g, 'o');
+  return OBFUSCATED_ABUSE_PATTERNS.some((re) => re.test(unmasked));
+}
 
 const HARASSMENT_REVIEW_PATTERNS = [
   /\b(harass|stalk|blackmail|extort|send\s+nudes|leak\s+your)\b/i,
@@ -199,14 +220,14 @@ export async function moderateMessage(params: {
     };
   }
 
-  // 2. Severe abuse / profanity -> BLOCK + profile auto-block + admin escalation
-  if (SEVERE_ABUSE_PATTERNS.some((re) => re.test(params.content))) {
+  // 2. Severe abuse / profanity / obfuscated slurs -> BLOCK + profile auto-block + admin escalation
+  if (containsPatternWithMaskNormalization(params.content, SEVERE_ABUSE_PATTERNS)) {
     return {
       outcome: 'BLOCKED',
       category: 'HARASSMENT',
       severity: 'HIGH',
       reason:
-        'Message blocked: abusive or harassing language violates SafeConnect community guidelines.',
+        'Message blocked: abusive or harassing language violates SafeConnect community guidelines and was reported to Admin.',
       autoBlockProfile: true,
       reportToAdmin: true,
       linkScans,

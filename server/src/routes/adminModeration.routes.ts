@@ -168,6 +168,14 @@ adminModerationRouter.post(
               where: { id: incident.conversationId },
               data: { lastMessageAt: new Date() },
             });
+            await tx.userRestriction.updateMany({
+              where: {
+                userId: incident.reportedUserId,
+                restrictionType: 'MESSAGING_SUSPENDED',
+                active: true,
+              },
+              data: { active: false },
+            });
           } else {
             await tx.message.update({
               where: { id: incident.messageId },

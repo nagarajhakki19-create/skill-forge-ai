@@ -1,4 +1,8 @@
-import { storage } from './registrationApi';
+import {
+  storage,
+  type AssessmentIntegrityEventItem,
+  type IntegrityReviewStatus,
+} from './registrationApi';
 
 export interface LinkScan {
   url: string;
@@ -69,6 +73,57 @@ export interface ModerationAuditLog {
   target_id: string;
   details: string;
   created_at: string;
+}
+
+export interface AdminIntegritySessionSummary {
+  assessmentSessionId: string;
+  studentId: string;
+  studentName: string;
+  college: string;
+  department: string;
+  domains: string[];
+  completionStatus: string;
+  submittedAssessments: number;
+  totalAssessments: number;
+  cameraStatus: string;
+  infoCount: number;
+  warningCount: number;
+  reviewRequiredCount: number;
+  pendingReviewCount: number;
+  totalEvents: number;
+  eventTypes?: string[];
+  aggregateReviewStatus: IntegrityReviewStatus;
+  latestEventAt: string;
+}
+
+export interface AdminIntegritySessionDetail {
+  session: {
+    assessmentSessionId: string;
+    studentId: string;
+    studentName: string;
+    college: string;
+    department: string;
+    completionStatus: string;
+    cameraStatus: string;
+    assessments: Array<{
+      id: string;
+      domain: string;
+      assessmentType: string;
+      status: string;
+      percentage: number | null;
+    }>;
+  };
+  events: AssessmentIntegrityEventItem[];
+}
+
+export interface IntegrityAuditLogItem {
+  id: string;
+  actorId: string;
+  actorRole: string;
+  action: string;
+  targetId: string;
+  details: string;
+  createdAt: string;
 }
 
 function readCsrfCookie(): string | null {
@@ -206,4 +261,40 @@ export const safeConnectApi = {
 
   getAdminAuditLogs: (adminToken: string) =>
     authFetch<{ logs: ModerationAuditLog[] }>('/api/admin/moderation/audit-logs', {}, adminToken),
+
+  getAdminIntegritySummary: (adminToken: string) =>
+    authFetch<{ data: { sessions: AdminIntegritySessionSummary[] } }>(
+      '/api/admin/integrity/summary',
+      {},
+      adminToken
+    ),
+
+  getAdminIntegritySessionEvents: (adminToken: string, sessionId: string) =>
+    authFetch<{ data: AdminIntegritySessionDetail }>(
+      `/api/admin/integrity/sessions/${encodeURIComponent(sessionId)}/events`,
+      {},
+      adminToken
+    ),
+
+  reviewIntegrityEvent: (
+    adminToken: string,
+    eventId: string,
+    reviewStatus: IntegrityReviewStatus,
+    reviewerNotes?: string
+  ) =>
+    authFetch<{ data: { event: AssessmentIntegrityEventItem } }>(
+      `/api/admin/integrity/events/${encodeURIComponent(eventId)}/review`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ reviewStatus, reviewerNotes }),
+      },
+      adminToken
+    ),
+
+  getAdminIntegrityAuditLogs: (adminToken: string) =>
+    authFetch<{ data: { logs: IntegrityAuditLogItem[] } }>(
+      '/api/admin/integrity/audit-logs',
+      {},
+      adminToken
+    ),
 };

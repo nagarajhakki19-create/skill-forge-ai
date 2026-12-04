@@ -9,7 +9,17 @@ import {
   type MatchResultItem,
 } from '../services/api';
 
-type ConnTab = 'all' | 'received' | 'sent' | 'suggested';
+type ConnTab = 'all' | 'received' | 'sent' | 'suggested' | 'blocked';
+
+interface BlockedPeerItem {
+  id: string;
+  blockedUserId: string;
+  name: string;
+  college: string;
+  department: string;
+  reason: string | null;
+  createdAt: string;
+}
 
 export const ConnectionsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -18,7 +28,9 @@ export const ConnectionsPage: React.FC = () => {
   const [received, setReceived] = useState<ConnectionRequestItem[]>([]);
   const [sent, setSent] = useState<ConnectionRequestItem[]>([]);
   const [suggested, setSuggested] = useState<MatchResultItem[]>([]);
+  const [blockedUsers, setBlockedUsers] = useState<BlockedPeerItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -34,14 +46,16 @@ export const ConnectionsPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [connRes, reqRes, matchRes] = await Promise.all([
+      const [connRes, reqRes, matchRes, blockRes] = await Promise.all([
         apiService.connections.list(),
         apiService.connections.requests(),
-        apiService.matches.list({ limit: 12 }),
+        apiService.matches.list({ limit: 20 }),
+        apiService.safety.listBlocks().catch(() => ({ blocks: [] })),
       ]);
       setConnections(connRes.connections);
       setReceived(reqRes.received);
       setSent(reqRes.sent);
+      setBlockedUsers(blockRes.blocks);
 
       const connectedOrPendingIds = new Set([
         ...connRes.connections.map((c) => c.user.id),
@@ -62,51 +76,85 @@ export const ConnectionsPage: React.FC = () => {
   }, [loadData]);
 
   const handleSendRequest = async (receiverId: string, name: string) => {
+    if (busyId) return;
+    setBusyId(receiverId);
     try {
       await apiService.connections.request({ receiverId });
       await loadData();
       showToast(`Connection request sent to ${name}.`);
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Failed to send connection request.');
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleAccept = async (id: string, name: string) => {
+    if (busyId) return;
+    setBusyId(id);
     try {
       await apiService.connections.accept(id);
       await loadData();
       showToast(`Connected with ${name}! Private messaging is now unlocked.`);
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Unable to accept request.');
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleDecline = async (id: string) => {
+    if (busyId) return;
+    setBusyId(id);
     try {
       await apiService.connections.decline(id);
       await loadData();
       showToast('Connection request declined.');
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Unable to decline request.');
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleRemoveOrCancel = async (id: string, msg: string) => {
+    if (busyId) return;
+    setBusyId(id);
     try {
       await apiService.connections.removeOrCancel(id);
       await loadData();
       showToast(msg);
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Operation failed.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleUnblock = async (blockedUserId: string, name: string) => {
+    if (busyId) return;
+    setBusyId(blockedUserId);
+    try {
+      await apiService.safety.unblockUser(blockedUserId);
+      await loadData();
+      showToast(`Unblocked ${name}.`);
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Unable to unblock user.');
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleMessagePeer = async (peerId: string) => {
+    if (busyId) return;
+    setBusyId(peerId);
     try {
       const res = await apiService.messaging.createOrGetConversation(peerId);
       navigate(`/messaging?conversationId=${encodeURIComponent(res.conversation.id)}`);
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Unable to open conversation.');
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -116,9 +164,57 @@ export const ConnectionsPage: React.FC = () => {
       connections.filter(
         (c) =>
           !q ||
-          `${c.user.name} ${c.user.college} ${c.user.department}`.toLowerCase().includes(q)
+          `${c.user.name} ${c.user.college} ${c.user.department} ${c.user.knownSkills.map((s) => s.name).join(' ')}`
+            .toLowerCase()
+            .includes(q)
       ),
     [connections, q]
+  );
+
+  const filteredReceived = useMemo(
+    () =>
+      received.filter(
+        (r) =>
+          !q ||
+          `${r.user.name} ${r.user.college} ${r.user.department} ${r.user.knownSkills.join(' ')}`
+            .toLowerCase()
+            .includes(q)
+      ),
+    [received, q]
+  );
+
+  const filteredSent = useMemo(
+    () =>
+      sent.filter(
+        (s) =>
+          !q ||
+          `${s.user.name} ${s.user.college} ${s.user.department} ${s.user.knownSkills.join(' ')}`
+            .toLowerCase()
+            .includes(q)
+      ),
+    [sent, q]
+  );
+
+  const filteredSuggested = useMemo(
+    () =>
+      suggested.filter(
+        (m) =>
+          !q ||
+          `${m.name} ${m.college} ${m.department} ${m.knownSkills.map((s) => s.name).join(' ')}`
+            .toLowerCase()
+            .includes(q)
+      ),
+    [suggested, q]
+  );
+
+  const filteredBlocked = useMemo(
+    () =>
+      blockedUsers.filter(
+        (b) =>
+          !q ||
+          `${b.name} ${b.college} ${b.department} ${b.reason ?? ''}`.toLowerCase().includes(q)
+      ),
+    [blockedUsers, q]
   );
 
   return (
@@ -161,6 +257,7 @@ export const ConnectionsPage: React.FC = () => {
                 { id: 'received', label: `Received Requests (${received.length})` },
                 { id: 'sent', label: `Sent Requests (${sent.length})` },
                 { id: 'suggested', label: `Suggested (${suggested.length})` },
+                { id: 'blocked', label: `Blocked (${blockedUsers.length})` },
               ] as const
             ).map((t) => (
               <button
@@ -281,12 +378,12 @@ export const ConnectionsPage: React.FC = () => {
 
         {!loading && !error && activeTab === 'received' && (
           <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {received.length === 0 ? (
+            {filteredReceived.length === 0 ? (
               <div className="col-span-full p-10 rounded-xl bg-surface-container border border-outline-variant text-center text-body-sm text-on-surface-variant">
                 No incoming connection requests right now.
               </div>
             ) : (
-              received.map((r) => (
+              filteredReceived.map((r) => (
                 <article
                   key={r.id}
                   className="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4"
@@ -305,15 +402,17 @@ export const ConnectionsPage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-outline-variant/60">
                     <button
                       type="button"
+                      disabled={busyId === r.id}
                       onClick={() => handleAccept(r.id, r.user.name)}
-                      className="px-3 py-2 rounded bg-secondary text-on-secondary font-label text-label-sm"
+                      className="px-3 py-2 rounded bg-secondary text-on-secondary font-label text-label-sm disabled:opacity-50"
                     >
                       Accept
                     </button>
                     <button
                       type="button"
+                      disabled={busyId === r.id}
                       onClick={() => handleDecline(r.id)}
-                      className="px-3 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm"
+                      className="px-3 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm disabled:opacity-50"
                     >
                       Decline
                     </button>
@@ -326,12 +425,12 @@ export const ConnectionsPage: React.FC = () => {
 
         {!loading && !error && activeTab === 'sent' && (
           <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {sent.length === 0 ? (
+            {filteredSent.length === 0 ? (
               <div className="col-span-full p-10 rounded-xl bg-surface-container border border-outline-variant text-center text-body-sm text-on-surface-variant">
                 No pending outgoing connection requests.
               </div>
             ) : (
-              sent.map((s) => (
+              filteredSent.map((s) => (
                 <article
                   key={s.id}
                   className="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4"
@@ -347,10 +446,11 @@ export const ConnectionsPage: React.FC = () => {
                   </div>
                   <button
                     type="button"
+                    disabled={busyId === s.id}
                     onClick={() =>
                       handleRemoveOrCancel(s.id, 'Pending connection request cancelled.')
                     }
-                    className="w-full px-3 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm"
+                    className="w-full px-3 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm disabled:opacity-50"
                   >
                     Cancel Request
                   </button>
@@ -362,12 +462,12 @@ export const ConnectionsPage: React.FC = () => {
 
         {!loading && !error && activeTab === 'suggested' && (
           <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {suggested.length === 0 ? (
+            {filteredSuggested.length === 0 ? (
               <div className="col-span-full p-10 rounded-xl bg-surface-container border border-outline-variant text-center text-body-sm text-on-surface-variant">
                 No additional suggested students right now.
               </div>
             ) : (
-              suggested.map((m) => (
+              filteredSuggested.map((m) => (
                 <article
                   key={m.userId}
                   className="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-4"
@@ -395,12 +495,50 @@ export const ConnectionsPage: React.FC = () => {
                     </Link>
                     <button
                       type="button"
+                      disabled={busyId === m.userId}
                       onClick={() => handleSendRequest(m.userId, m.name)}
-                      className="flex-1 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-sm"
+                      className="flex-1 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-sm disabled:opacity-50"
                     >
-                      Send Connection Request
+                      {busyId === m.userId ? 'Sending...' : 'Send Connection Request'}
                     </button>
                   </div>
+                </article>
+              ))
+            )}
+          </section>
+        )}
+
+        {!loading && !error && activeTab === 'blocked' && (
+          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredBlocked.length === 0 ? (
+              <div className="col-span-full p-10 rounded-xl bg-surface-container border border-outline-variant text-center text-body-sm text-on-surface-variant">
+                You have not blocked any students.
+              </div>
+            ) : (
+              filteredBlocked.map((b) => (
+                <article
+                  key={b.id}
+                  className="bg-surface-container border border-error/40 rounded-lg p-5 flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <h2 className="font-headline text-title-md text-on-surface">{b.name}</h2>
+                    <p className="font-body text-body-sm text-on-surface-variant">
+                      {b.college} · {b.department}
+                    </p>
+                    {b.reason && (
+                      <p className="font-body text-body-sm text-on-error-container mt-2">
+                        Reason: {b.reason}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busyId === b.blockedUserId}
+                    onClick={() => handleUnblock(b.blockedUserId, b.name)}
+                    className="w-full px-3 py-2 rounded bg-surface-container-high border border-cyan text-cyan font-label text-label-sm disabled:opacity-50"
+                  >
+                    {busyId === b.blockedUserId ? 'Unblocking...' : 'Unblock User'}
+                  </button>
                 </article>
               ))
             )}

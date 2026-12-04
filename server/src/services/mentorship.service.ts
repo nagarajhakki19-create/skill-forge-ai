@@ -214,7 +214,7 @@ export async function updateMentorshipStatus(
     if (!isMentor) {
       throw new ForbiddenError('Only the mentor can activate mentorship');
     }
-    if (!['PENDING', 'ACCEPTED'].includes(existing.status)) {
+    if (!['PENDING', 'ACCEPTED', 'ACTIVE'].includes(existing.status)) {
       throw new BadRequestError(`Cannot activate mentorship in status ${existing.status}`);
     }
   } else if (input.status === 'COMPLETED') {

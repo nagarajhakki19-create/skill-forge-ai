@@ -38,6 +38,12 @@ export const MentorshipPage: React.FC = () => {
   const [newGoalTitle, setNewGoalTitle] = useState('');
   const [newGoalDesc, setNewGoalDesc] = useState('');
   const [feedbackDraft, setFeedbackDraft] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Mentor self-availability toggle
+  const [openToMentoring, setOpenToMentoring] = useState(false);
+  const [myMentorTopics, setMyMentorTopics] = useState('');
+  const [savingMentorPrefs, setSavingMentorPrefs] = useState(false);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -48,12 +54,17 @@ export const MentorshipPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [mRes, listRes] = await Promise.all([
+      const [mRes, listRes, prefsRes] = await Promise.all([
         apiService.mentorship.mentors(),
         apiService.mentorship.list(),
+        apiService.matches.getPreferences().catch(() => null),
       ]);
       setMentors(mRes.mentors);
       setMentorships(listRes.mentorships);
+      if (prefsRes) {
+        setOpenToMentoring(prefsRes.preferences.openToMentoring);
+        setMyMentorTopics(prefsRes.preferences.mentoringTopics.join(', '));
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to load mentorship network.');
     } finally {
@@ -82,6 +93,55 @@ export const MentorshipPage: React.FC = () => {
         .includes(q)
     );
   }, [mentors, topicFilter]);
+
+  const availableTopicChips = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of mentors) {
+      for (const topic of m.mentoringTopics) {
+        counts.set(topic, (counts.get(topic) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.keys()).slice(0, 8);
+  }, [mentors]);
+
+  const tabCounts = useMemo(
+    () => ({
+      received: mentorships.filter((m) => m.myRole === 'MENTOR' && m.status === 'PENDING').length,
+      sent: mentorships.filter((m) => m.myRole === 'MENTEE' && m.status === 'PENDING').length,
+      active: mentorships.filter((m) => m.status === 'ACCEPTED' || m.status === 'ACTIVE').length,
+      completed: mentorships.filter((m) => m.status === 'COMPLETED').length,
+      declined: mentorships.filter((m) => m.status === 'DECLINED' || m.status === 'CANCELLED')
+        .length,
+    }),
+    [mentorships]
+  );
+
+  const handleToggleMentorAvailability = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingMentorPrefs(true);
+    try {
+      const topics = myMentorTopics
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+      const updated = await apiService.matches.updatePreferences({
+        openToMentoring,
+        mentoringTopics: topics,
+      });
+      setOpenToMentoring(updated.preferences.openToMentoring);
+      setMyMentorTopics(updated.preferences.mentoringTopics.join(', '));
+      showToast(
+        updated.preferences.openToMentoring
+          ? 'You are now listed as an available student mentor.'
+          : 'Mentor availability disabled.'
+      );
+      await loadData();
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Unable to update mentor settings.');
+    } finally {
+      setSavingMentorPrefs(false);
+    }
+  };
 
   const tabRows = useMemo(() => {
     if (activeTab === 'received') {
@@ -138,18 +198,23 @@ export const MentorshipPage: React.FC = () => {
     status: 'ACCEPTED' | 'DECLINED' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED',
     mentorFeedback?: string
   ) => {
+    if (busyId) return;
+    setBusyId(id);
     try {
       await apiService.mentorship.updateStatus(id, { status, mentorFeedback });
       await loadData();
       showToast(`Mentorship updated (${status}).`);
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Failed to update mentorship.');
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleAddGoal = async (e: React.FormEvent, mentorshipId: string) => {
     e.preventDefault();
-    if (newGoalTitle.trim().length < 2) return;
+    if (newGoalTitle.trim().length < 2 || busyId) return;
+    setBusyId(mentorshipId);
     try {
       await apiService.mentorship.addGoal(mentorshipId, {
         title: newGoalTitle.trim(),
@@ -161,6 +226,8 @@ export const MentorshipPage: React.FC = () => {
       showToast('Mentorship goal added.');
     } catch (err) {
       showToast(err instanceof ApiError ? err.message : 'Failed to add goal.');
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -203,9 +270,43 @@ export const MentorshipPage: React.FC = () => {
             to="/ai-matching?tab=preferences"
             className="px-4 py-2 rounded bg-surface-container border border-outline-variant text-cyan font-label text-label-sm hover:border-cyan"
           >
-            Publish My Mentor Availability
+            Full Match Preferences
           </Link>
         </section>
+
+        {/* Opt-in Mentor Availability Controls */}
+        <form
+          onSubmit={handleToggleMentorAvailability}
+          className="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          <label className="inline-flex items-center gap-2.5 cursor-pointer shrink-0">
+            <input
+              type="checkbox"
+              checked={openToMentoring}
+              onChange={(e) => setOpenToMentoring(e.target.checked)}
+              className="rounded bg-surface-container-low border-outline-variant text-primary focus:ring-cyan"
+            />
+            <span className="font-label text-label-md text-on-surface">
+              Open to Mentoring Students
+            </span>
+          </label>
+          <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <input
+              type="text"
+              value={myMentorTopics}
+              onChange={(e) => setMyMentorTopics(e.target.value)}
+              placeholder="Mentoring topics (e.g. React, Python, System Design)"
+              className="flex-1 rounded bg-surface-container-low border border-outline-variant px-3 py-2 text-body-sm text-on-surface placeholder:text-outline focus:border-cyan focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={savingMentorPrefs}
+              className="px-4 py-2 rounded bg-secondary text-on-secondary font-label text-label-sm hover:opacity-90 disabled:opacity-50 shrink-0"
+            >
+              {savingMentorPrefs ? 'Saving...' : 'Save Mentor Availability'}
+            </button>
+          </div>
+        </form>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-headline text-headline-md text-on-surface">
@@ -219,6 +320,36 @@ export const MentorshipPage: React.FC = () => {
             className="rounded bg-surface-container-low border border-outline-variant px-3.5 py-2 text-body-md text-on-surface placeholder:text-outline focus:border-cyan focus:outline-none"
           />
         </div>
+
+        {availableTopicChips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 -mt-2">
+            <button
+              type="button"
+              onClick={() => setTopicFilter('')}
+              className={`px-3 py-1 rounded-full font-label text-label-sm border transition-colors ${
+                topicFilter.trim() === ''
+                  ? 'bg-primary text-on-primary border-primary'
+                  : 'bg-surface-container border-outline-variant text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              All Topics
+            </button>
+            {availableTopicChips.map((topic) => (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => setTopicFilter(topic)}
+                className={`px-3 py-1 rounded-full font-label text-label-sm border transition-colors ${
+                  topicFilter.toLowerCase() === topic.toLowerCase()
+                    ? 'bg-primary text-on-primary border-primary'
+                    : 'bg-surface-container border-outline-variant text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+        )}
 
         {loading && (
           <div className="p-8 rounded-xl bg-surface-container border border-outline-variant text-center text-on-surface-variant font-label">
@@ -295,13 +426,40 @@ export const MentorshipPage: React.FC = () => {
                       >
                         View Details
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => openRequestModal(mentor)}
-                        className="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-electric-violet font-label text-label-sm"
-                      >
-                        Request Mentorship
-                      </button>
+                      {(() => {
+                        const existingRel = mentorships.find(
+                          (m) =>
+                            m.mentorId === mentor.id &&
+                            ['PENDING', 'ACCEPTED', 'ACTIVE'].includes(m.status)
+                        );
+                        if (existingRel?.status === 'PENDING') {
+                          return (
+                            <span className="flex-1 text-center px-3 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                              Request Pending
+                            </span>
+                          );
+                        }
+                        if (existingRel) {
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenChat(mentor.id)}
+                              className="flex-1 px-3 py-2 rounded bg-secondary text-on-secondary font-label text-label-sm"
+                            >
+                              Active · Message
+                            </button>
+                          );
+                        }
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => openRequestModal(mentor)}
+                            className="flex-1 px-3 py-2 rounded bg-primary text-on-primary hover:bg-electric-violet font-label text-label-sm"
+                          >
+                            Request Mentorship
+                          </button>
+                        );
+                      })()}
                     </div>
                   </article>
                 ))}
@@ -322,11 +480,11 @@ export const MentorshipPage: React.FC = () => {
                 <div className="flex flex-wrap gap-2">
                   {(
                     [
-                      { id: 'received', label: 'Requests Received' },
-                      { id: 'sent', label: 'Requests Sent' },
-                      { id: 'active', label: 'Active Mentorships' },
-                      { id: 'completed', label: 'Completed' },
-                      { id: 'declined', label: 'Declined / Cancelled' },
+                      { id: 'received', label: `Requests Received (${tabCounts.received})` },
+                      { id: 'sent', label: `Requests Sent (${tabCounts.sent})` },
+                      { id: 'active', label: `Active (${tabCounts.active})` },
+                      { id: 'completed', label: `Completed (${tabCounts.completed})` },
+                      { id: 'declined', label: `Declined / Cancelled (${tabCounts.declined})` },
                     ] as const
                   ).map((t) => (
                     <button
@@ -427,6 +585,8 @@ export const MentorshipPage: React.FC = () => {
                                   onClick={() => {
                                     setExpandedId(isExpanded ? null : item.id);
                                     setFeedbackDraft(item.mentorFeedback ?? '');
+                                    setNewGoalTitle('');
+                                    setNewGoalDesc('');
                                   }}
                                   className="px-3 py-1.5 rounded bg-surface-container-high border border-outline-variant text-cyan font-label text-label-sm"
                                 >
@@ -436,10 +596,19 @@ export const MentorshipPage: React.FC = () => {
                                 </button>
                                 <button
                                   type="button"
+                                  disabled={busyId === item.id}
                                   onClick={() => handleStatusChange(item.id, 'COMPLETED')}
-                                  className="px-3 py-1.5 rounded bg-secondary text-on-secondary font-label text-label-sm"
+                                  className="px-3 py-1.5 rounded bg-secondary text-on-secondary font-label text-label-sm disabled:opacity-50"
                                 >
                                   Complete
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busyId === item.id}
+                                  onClick={() => handleStatusChange(item.id, 'CANCELLED')}
+                                  className="px-3 py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-error font-label text-label-sm disabled:opacity-50"
+                                >
+                                  Cancel
                                 </button>
                               </>
                             )}

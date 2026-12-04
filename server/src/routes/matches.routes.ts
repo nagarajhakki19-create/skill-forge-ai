@@ -240,6 +240,20 @@ matchesRouter.post(
   }
 );
 
+matchesRouter.get('/domain-recommendations', async (req, res, next) => {
+  try {
+    const rawDomain = req.query.domain;
+    const domain =
+      typeof rawDomain === 'string' && rawDomain.trim().length > 0
+        ? rawDomain.trim()
+        : undefined;
+    const data = await matchingService.getDomainRecommendationsForUser(req.user!.id, domain);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+});
+
 matchesRouter.get(
   '/:userId',
   validateRequest({ params: userIdParamsSchema }),

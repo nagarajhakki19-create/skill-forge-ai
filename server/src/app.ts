@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './lib/errors.js';
 import { adminRouter } from './routes/admin.routes.js';
+import { adminIntegrityRouter } from './routes/adminIntegrity.routes.js';
 import { adminModerationRouter } from './routes/adminModeration.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { connectionsRouter } from './routes/connections.routes.js';
@@ -59,6 +60,7 @@ export function createApp() {
   app.use('/api/reports', reportsRouter);
   app.use('/api/skills', skillsRouter);
   app.use('/api/student', studentRouter);
+  app.use('/api/admin/integrity', adminIntegrityRouter);
   app.use('/api/admin/moderation', adminModerationRouter);
   app.use('/api/admin', adminRouter);
 

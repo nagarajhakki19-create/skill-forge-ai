@@ -51,9 +51,10 @@ model User {
   reportedIncidents    ModerationIncident[]  @relation("IncidentReporter")
   incidentsAgainst     ModerationIncident[]  @relation("IncidentTarget")
   reviewedIncidents    ModerationIncident[]  @relation("IncidentReviewer")
-  moderationAuditLogs  ModerationAuditLog[]
-  restrictionsReceived UserRestriction[]     @relation("RestrictionTarget")
-  restrictionsIssued   UserRestriction[]     @relation("RestrictionIssuer")
+  moderationAuditLogs      ModerationAuditLog[]
+  restrictionsReceived     UserRestriction[]          @relation("RestrictionTarget")
+  restrictionsIssued       UserRestriction[]          @relation("RestrictionIssuer")
+  reviewedIntegrityEvents  AssessmentIntegrityEvent[] @relation("IntegrityEventReviewer")
 
   @@index([role])
 }
@@ -416,8 +417,9 @@ model RegistrationSession {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  assessments   RegistrationAssessment[]
-  activatedUser User?                    @relation(fields: [activatedUserId], references: [id], onDelete: SetNull)
+  assessments     RegistrationAssessment[]
+  integrityEvents AssessmentIntegrityEvent[]
+  activatedUser   User?                    @relation(fields: [activatedUserId], references: [id], onDelete: SetNull)
 
   @@index([email])
   @@index([status])
@@ -503,4 +505,29 @@ model UserRestriction {
   restrictedBy User @relation("RestrictionIssuer", fields: [restrictedById], references: [id], onDelete: Cascade)
 
   @@index([userId, active])
+}
+
+model AssessmentIntegrityEvent {
+  id                  String    @id @default(cuid())
+  assessmentSessionId String
+  assessmentId        String?
+  eventType           String    // ASSESSMENT_STARTED | CAMERA_PERMISSION | CAMERA_DISCONNECTED | ZERO_PERSON_WARNING | MULTIPLE_PEOPLE_WARNING | DETECTION_UNAVAILABLE | VISIBILITY_HIDDEN | FULLSCREEN_EXIT | ASSESSMENT_SUBMITTED
+  severity            String    @default("INFO") // INFO | WARNING | REVIEW_REQUIRED
+  description         String
+  metadataJson        String    @default("{}")
+  occurredAt          DateTime  @default(now())
+  reviewStatus        String    @default("PENDING") // PENDING | REVIEWED | NEEDS_FOLLOW_UP | DISMISSED
+  reviewerNotes       String?
+  studentExplanation  String?
+  reviewedAt          DateTime?
+  reviewerId          String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  assessmentSession RegistrationSession @relation(fields: [assessmentSessionId], references: [id], onDelete: Cascade)
+  reviewer          User?               @relation("IntegrityEventReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([assessmentSessionId, occurredAt])
+  @@index([reviewStatus, severity])
+  @@index([eventType])
 }

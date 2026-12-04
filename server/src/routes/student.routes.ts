@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.js';
+import { listSessionEventsForStudent } from '../services/integrity.service.js';
 
 export const studentRouter = Router();
 
@@ -131,6 +132,24 @@ studentRouter.get('/assessments', async (req, res, next) => {
     res.status(200).json({
       success: true,
       data: { assessments },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+studentRouter.get('/assessments/:sessionId/events', async (req, res, next) => {
+  try {
+    const rawId = req.params.sessionId;
+    const sessionId = Array.isArray(rawId) ? rawId[0] : rawId;
+    const events = await listSessionEventsForStudent({
+      assessmentSessionId: sessionId,
+      requesterUserId: req.user!.id,
+      requesterRole: req.user!.role,
+    });
+    res.status(200).json({
+      success: true,
+      data: { events },
     });
   } catch (err) {
     next(err);

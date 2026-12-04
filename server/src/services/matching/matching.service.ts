@@ -185,6 +185,30 @@ export interface ListMatchesOptions {
   weights?: MatchingWeights;
 }
 
+function inferDomainsFromText(text: string): string[] {
+  const t = text.toLowerCase();
+  const out: string[] = [];
+  if (/(ai|ml|machine learning|deep learning|pytorch|llm|nlp|data science|data|python|analytics|vision)/i.test(t)) {
+    out.push('AI & Data');
+  }
+  if (/(frontend|react|tailwind|css|ui\b|next\.?js|angular|vue|html|web design)/i.test(t)) {
+    out.push('Frontend');
+  }
+  if (/(backend|api|fastapi|node|express|sql|database|microservice|cloud|server|distributed)/i.test(t)) {
+    out.push('Backend');
+  }
+  if (/(web|full[- ]?stack|systems|typescript|javascript|rust|cse|computer science|computer engineering|information science|software)/i.test(t)) {
+    out.push('Web & Systems');
+  }
+  if (/(design|figma|ux\b|ui\/ux|prototyp|human[- ]?centered)/i.test(t)) {
+    out.push('Design');
+  }
+  if (/(product|strategy|roadmap|pm\b|venture|growth)/i.test(t)) {
+    out.push('Product');
+  }
+  return out;
+}
+
 export class MatchingService {
   private readonly provider: MatchProvider;
 
@@ -569,6 +593,177 @@ export class MatchingService {
         notes: input.notes?.trim() || null,
       },
     });
+  }
+
+  public async getDomainRecommendationsForUser(userId: string, requestedDomain?: string) {
+    const [currentUserRaw, allSkills] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: candidateSelect,
+      }),
+      prisma.skill.findMany({
+        orderBy: [{ category: 'asc' }, { name: 'asc' }],
+        select: { id: true, name: true, category: true, description: true },
+      }),
+    ]);
+
+    if (!currentUserRaw) {
+      throw new NotFoundError('Current user not found');
+    }
+
+    const currentUser = mapUserToCandidate(currentUserRaw);
+    const canonicalDomains = Array.from(
+      new Set(allSkills.map((s) => s.category).filter((c) => c && c !== 'Domain Skill'))
+    );
+
+    const domainScores = new Map<string, number>();
+    const bumpDomain = (domain: string, weight: number) => {
+      if (!domain || domain === 'Domain Skill') return;
+      domainScores.set(domain, (domainScores.get(domain) ?? 0) + weight);
+    };
+
+    for (const cat of currentUser.preferredCategories) bumpDomain(cat, 5);
+    for (const sk of currentUser.knownSkills) {
+      bumpDomain(sk.category, 4);
+      for (const inf of inferDomainsFromText(sk.name)) bumpDomain(inf, 2);
+    }
+    for (const lg of [...currentUser.learningGoals, ...currentUser.learningSkills]) {
+      bumpDomain(lg.category, 5);
+      for (const inf of inferDomainsFromText(lg.name)) bumpDomain(inf, 4);
+    }
+    for (const interest of currentUser.interests) {
+      for (const inf of inferDomainsFromText(interest)) bumpDomain(inf, 3);
+    }
+    for (const inf of inferDomainsFromText(currentUser.department)) {
+      bumpDomain(inf, 2);
+    }
+
+    const detectedDomains = Array.from(domainScores.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([d]) => d);
+
+    const activeDomain =
+      requestedDomain && canonicalDomains.includes(requestedDomain)
+        ? requestedDomain
+        : detectedDomains[0] ?? canonicalDomains[0] ?? 'AI & Data';
+
+    const knownSkillIds = new Set(currentUser.knownSkills.map((s) => s.skillId));
+    const learningSkillIds = new Set([
+      ...currentUser.learningSkills.map((s) => s.skillId),
+      ...currentUser.learningGoals.map((g) => g.skillId),
+    ]);
+
+    const domainSkills = allSkills.filter(
+      (s) => s.category === activeDomain && !knownSkillIds.has(s.id)
+    );
+    const recommendedSkills = domainSkills.slice(0, 6).map((s) => {
+      const alreadyLearning = learningSkillIds.has(s.id);
+      const hasFoundationInDomain = currentUser.knownSkills.some(
+        (ks) => ks.category === activeDomain
+      );
+      return {
+        skillId: s.id,
+        name: s.name,
+        category: s.category,
+        description: s.description,
+        alreadyLearning,
+        reason: alreadyLearning
+          ? `Already in your ${activeDomain} learning goals — find mentors or exchange peers below.`
+          : hasFoundationInDomain
+            ? `Next step in ${activeDomain} building on your existing domain skills.`
+            : `Core ${activeDomain} skill recommended for your domain track.`,
+      };
+    });
+
+    const { excludedIds, statusByTarget } = await this.getBlockedAndDismissedSets(userId);
+    excludedIds.add(userId);
+
+    const candidatesRaw = await prisma.user.findMany({
+      where: {
+        id: { notIn: Array.from(excludedIds) },
+        role: 'STUDENT',
+        profile: { is: { profileVisibility: 'PUBLIC' } },
+        OR: [
+          { matchPreference: { is: null } },
+          { matchPreference: { is: { isDiscoverable: true } } },
+        ],
+      },
+      select: candidateSelect,
+    });
+
+    const scoredPeers = candidatesRaw
+      .map((raw) => {
+        const c = mapUserToCandidate(raw);
+        const skillsInDomain = c.knownSkills.filter((s) => s.category === activeDomain);
+        const prefersDomain = c.preferredCategories.some(
+          (cat) => cat.toLowerCase() === activeDomain.toLowerCase()
+        );
+        const textDomains = inferDomainsFromText(
+          [c.department, ...c.interests, ...c.mentoringTopics].join(' ')
+        );
+        const topicAligned = textDomains.includes(activeDomain);
+
+        if (skillsInDomain.length === 0 && !prefersDomain && !topicAligned) {
+          return null;
+        }
+
+        const evalRes = this.provider.evaluateCandidate(
+          currentUser,
+          c,
+          DEFAULT_MATCHING_WEIGHTS,
+          statusByTarget.get(c.id) ?? null
+        );
+
+        const domainAlignmentScore = Math.min(
+          100,
+          Math.max(
+            evalRes.score,
+            40 +
+              skillsInDomain.length * 15 +
+              (c.openToMentoring ? 15 : 0) +
+              (prefersDomain ? 10 : 0)
+          )
+        );
+
+        const highlightSkills = (
+          skillsInDomain.length > 0 ? skillsInDomain : c.knownSkills
+        )
+          .slice(0, 4)
+          .map((s) => s.name);
+
+        const reason = c.openToMentoring
+          ? `${activeDomain} mentor · Specializes in ${highlightSkills.join(', ') || c.department}`
+          : `Active in ${activeDomain} · Knows ${highlightSkills.join(', ') || c.department}`;
+
+        return {
+          userId: c.id,
+          name: c.name,
+          college: c.college,
+          department: c.department,
+          openToMentoring: c.openToMentoring,
+          mentoringTopics: c.mentoringTopics,
+          matchedSkills: highlightSkills,
+          domainScore: domainAlignmentScore,
+          interactionStatus: evalRes.interactionStatus,
+          reason,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
+      .sort(
+        (a, b) =>
+          b.domainScore - a.domainScore ||
+          Number(b.openToMentoring) - Number(a.openToMentoring) ||
+          a.name.localeCompare(b.name)
+      )
+      .slice(0, 6);
+
+    return {
+      detectedDomains,
+      activeDomain,
+      availableDomains: canonicalDomains,
+      recommendedSkills,
+      recommendedPeers: scoredPeers,
+    };
   }
 }
 

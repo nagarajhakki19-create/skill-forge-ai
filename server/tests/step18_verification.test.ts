@@ -362,4 +362,160 @@ describe('Step 18 — End-to-End Assessment, SafeConnect, RBAC & Bug-Fix Verific
     assert.equal(peerUnblock.status, 200);
     assert.equal(peerUnblock.body.connectionStatus, 'ACCEPTED');
   });
+
+  it('allows mentors to update feedback repeatedly in ACTIVE status and exposes mentors/connections', async () => {
+    // Verify peer shows up as mentor when openToMentoring is enabled
+    const prefRes = await request(app)
+      .put('/api/matches/preferences')
+      .set('Authorization', `Bearer ${peerToken}`)
+      .send({ openToMentoring: true, mentoringTopics: ['React', 'System Design'] });
+    assert.equal(prefRes.status, 200);
+
+    const mentorsRes = await request(app)
+      .get('/api/mentorship/mentors')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.equal(mentorsRes.status, 200);
+    assert.ok(
+      mentorsRes.body.data.mentors.some((m: { id: string }) => m.id === peerId)
+    );
+
+    const connsRes = await request(app)
+      .get('/api/connections')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.equal(connsRes.status, 200);
+    assert.ok(
+      connsRes.body.data.connections.some((c: { user?: { id: string } }) => c.user?.id === peerId)
+    );
+
+    // Student requests mentorship from peer
+    const reqMentorship = await request(app)
+      .post('/api/mentorship/requests')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({
+        mentorId: peerId,
+        topic: 'TypeScript Architecture',
+        learningSummary: 'Master backend patterns and clean testing.',
+      });
+    assert.equal(reqMentorship.status, 201);
+    const mentorshipId = reqMentorship.body.data.mentorship.id as string;
+
+    // Mentor accepts
+    const acceptRes = await request(app)
+      .patch(`/api/mentorship/${mentorshipId}/status`)
+      .set('Authorization', `Bearer ${peerToken}`)
+      .send({ status: 'ACCEPTED' });
+    assert.equal(acceptRes.status, 200);
+    assert.equal(acceptRes.body.data.mentorship.status, 'ACCEPTED');
+
+    // Mentor activates with initial feedback (ACCEPTED -> ACTIVE)
+    const activateRes = await request(app)
+      .patch(`/api/mentorship/${mentorshipId}/status`)
+      .set('Authorization', `Bearer ${peerToken}`)
+      .send({ status: 'ACTIVE', mentorFeedback: 'First milestone scheduled.' });
+    assert.equal(activateRes.status, 200);
+    assert.equal(activateRes.body.data.mentorship.status, 'ACTIVE');
+    assert.equal(activateRes.body.data.mentorship.mentorFeedback, 'First milestone scheduled.');
+
+    // Mentor updates feedback while already ACTIVE (ACTIVE -> ACTIVE must not fail with 400)
+    const updateFeedbackRes = await request(app)
+      .patch(`/api/mentorship/${mentorshipId}/status`)
+      .set('Authorization', `Bearer ${peerToken}`)
+      .send({ status: 'ACTIVE', mentorFeedback: 'Updated weekly feedback notes.' });
+    assert.equal(updateFeedbackRes.status, 200);
+    assert.equal(updateFeedbackRes.body.data.mentorship.status, 'ACTIVE');
+    assert.equal(updateFeedbackRes.body.data.mentorship.mentorFeedback, 'Updated weekly feedback notes.');
+  });
+
+  it('blocks violence and abusive/obfuscated sentences in SafeConnect and reports incidents to Admin', async () => {
+    const abuseSend = await request(app)
+      .post(`/api/messaging/conversations/${conversationId}/messages`)
+      .set('Authorization', `Bearer ${outsiderToken}`)
+      .send({ content: 'I will hurt you right now' });
+    // outsider is not a participant -> 403
+    assert.equal(abuseSend.status, 403);
+
+    // Register a fresh student pair to test violent/abusive message blocking + admin reporting cleanly
+    const senderReg = await request(app).post('/api/auth/register').send({
+      name: 'Abuse Test Sender',
+      email: 'abuse.sender@skillforge.edu',
+      password: 'Password123!',
+      college: 'MIT',
+      department: 'CS',
+    });
+    assert.equal(senderReg.status, 201);
+    const senderId = senderReg.body.data.user.id as string;
+    const senderLogin = await request(app).post('/api/auth/login').send({
+      email: 'abuse.sender@skillforge.edu',
+      password: 'Password123!',
+      portalRole: 'STUDENT',
+    });
+    assert.equal(senderLogin.status, 200);
+    const senderToken = senderLogin.body.token as string;
+
+    const connReq = await request(app)
+      .post('/api/connections/request')
+      .set('Authorization', `Bearer ${senderToken}`)
+      .send({ receiverId: peerId, message: 'Hi peer' });
+    assert.equal(connReq.status, 201);
+    await request(app)
+      .patch(`/api/connections/${connReq.body.data.connection.id}/accept`)
+      .set('Authorization', `Bearer ${peerToken}`);
+
+    const convCreate = await request(app)
+      .post('/api/conversations')
+      .set('Authorization', `Bearer ${senderToken}`)
+      .send({ recipientId: peerId });
+    assert.equal(convCreate.status, 201);
+    const convId = convCreate.body.data.conversation.id as string;
+
+    const violentSend = await request(app)
+      .post(`/api/messaging/conversations/${convId}/messages`)
+      .set('Authorization', `Bearer ${senderToken}`)
+      .send({ content: 'You are worthless, shut the hell up or I will hurt you' });
+    assert.equal(violentSend.status, 201);
+    assert.equal(violentSend.body.outcome, 'BLOCKED');
+    assert.equal(violentSend.body.profileBlocked, true);
+    assert.equal(violentSend.body.reportedToAdmin, true);
+    assert.equal(violentSend.body.message.delivered, false);
+
+    // Admin must see the incident reported automatically
+    const adminIncidents = await request(app)
+      .get('/api/admin/moderation/incidents')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(adminIncidents.status, 200);
+    const foundIncident = adminIncidents.body.incidents.find(
+      (inc: { reported_user_id: string; status: string }) =>
+        inc.reported_user_id === senderId && inc.status === 'OPEN'
+    );
+    assert.ok(foundIncident);
+    assert.equal(foundIncident.category, 'THREAT');
+  });
+
+  it('returns domain-based skill and peer recommendations on GET /api/matches/domain-recommendations', async () => {
+    const pySkill = await prisma.skill.findUnique({ where: { name: 'Python' } });
+    assert.ok(pySkill);
+
+    // Ensure peer has Python in AI & Data so domain recommendations surface peer when activeDomain=AI & Data
+    await request(app)
+      .post('/api/profile/me/skills')
+      .set('Authorization', `Bearer ${peerToken}`)
+      .send({ skillId: pySkill.id, proficiencyLevel: 'ADVANCED', skillType: 'KNOWN' });
+
+    await request(app)
+      .put('/api/matches/preferences')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ preferredCategories: ['AI & Data'] });
+
+    const domRes = await request(app)
+      .get('/api/matches/domain-recommendations')
+      .set('Authorization', `Bearer ${studentToken}`);
+
+    assert.equal(domRes.status, 200);
+    assert.equal(domRes.body.data.activeDomain, 'AI & Data');
+    assert.ok(domRes.body.data.detectedDomains.includes('AI & Data'));
+    assert.ok(domRes.body.data.recommendedSkills.length > 0);
+    assert.ok(
+      domRes.body.data.recommendedPeers.some((p: { userId: string }) => p.userId === peerId)
+    );
+  });
 });

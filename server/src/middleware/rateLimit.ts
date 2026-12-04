@@ -42,3 +42,17 @@ export const messagingRateLimiter = rateLimit({
     },
   },
 });
+
+export const integrityEventRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: env.isTest ? 300 : 45,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMIT_EXCEEDED',
+      message: 'Too many integrity events submitted. Please slow down.',
+    },
+  },
+});

@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { DomainRecommendationsPanel } from '../components/matching/DomainRecommendationsPanel';
 import { StudentShell } from '../components/layout/StudentShell';
 import { useAuth } from '../context/AuthContext';
 import {
   ApiError,
   apiService,
+  type DomainRecommendationsResponse,
   type FullProfileResponse,
   type MatchCategory,
   type MatchPreferencesData,
@@ -46,6 +48,9 @@ export const AiMatchingPage: React.FC = () => {
   const [mentorMatches, setMentorMatches] = useState<MatchResultItem[]>([]);
   const [myProfile, setMyProfile] = useState<FullProfileResponse | null>(null);
   const [catalogCategories, setCatalogCategories] = useState<string[]>([]);
+  const [domainRecs, setDomainRecs] = useState<DomainRecommendationsResponse | null>(null);
+  const [loadingDomainRecs, setLoadingDomainRecs] = useState(false);
+  const selectedDomainRef = React.useRef<string | undefined>(undefined);
 
   // Preferences form state
   const [prefs, setPrefs] = useState<MatchPreferencesData>({
@@ -67,17 +72,31 @@ export const AiMatchingPage: React.FC = () => {
     setTimeout(() => setToast((curr) => (curr === msg ? null : curr)), 2800);
   }, []);
 
+  const loadDomainRecs = useCallback(async (domain?: string) => {
+    selectedDomainRef.current = domain;
+    setLoadingDomainRecs(true);
+    try {
+      const res = await apiService.matches.domainRecommendations(domain);
+      setDomainRecs(res);
+    } catch {
+      // Keep matching hub usable even if domain recommendations query fails
+    } finally {
+      setLoadingDomainRecs(false);
+    }
+  }, []);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [skillsRes, projRes, mentorRes, prefsRes, profileRes, catsRes] = await Promise.all([
+      const [skillsRes, projRes, mentorRes, prefsRes, profileRes, catsRes, domRes] = await Promise.all([
         apiService.matches.skills({ limit: 30 }),
         apiService.matches.projects({ limit: 30 }),
         apiService.matches.mentors({ limit: 30 }),
         apiService.matches.getPreferences(),
         apiService.profile.getMe(),
         apiService.skills.categories(),
+        apiService.matches.domainRecommendations(selectedDomainRef.current),
       ]);
 
       setSkillMatches(skillsRes.matches);
@@ -88,6 +107,7 @@ export const AiMatchingPage: React.FC = () => {
       setMentorMatches(mentorRes.matches);
       setMyProfile(profileRes);
       setCatalogCategories(catsRes.categories.map((c) => c.name));
+      setDomainRecs(domRes);
 
       const p = prefsRes.preferences;
       setPrefs(p);
@@ -259,6 +279,15 @@ export const AiMatchingPage: React.FC = () => {
             <p className="font-body text-body-sm text-on-surface-variant">Project Collaborators</p>
           </div>
         </section>
+
+        {/* Domain-Based Recommendations */}
+        <DomainRecommendationsPanel
+          data={domainRecs}
+          loading={loadingDomainRecs}
+          onSelectDomain={(dom) => loadDomainRecs(dom)}
+          onUpdated={loadAll}
+          onNotify={showToast}
+        />
 
         {/* Primary Module Tabs */}
         <div className="flex flex-wrap items-center gap-2" role="tablist">

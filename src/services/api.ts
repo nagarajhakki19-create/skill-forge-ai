@@ -146,6 +146,36 @@ export interface ConnectionPeerItem {
   };
 }
 
+export interface DomainRecommendationSkill {
+  skillId: string;
+  name: string;
+  category: string;
+  description: string | null;
+  alreadyLearning: boolean;
+  reason: string;
+}
+
+export interface DomainRecommendationPeer {
+  userId: string;
+  name: string;
+  college: string;
+  department: string;
+  openToMentoring: boolean;
+  mentoringTopics: string[];
+  matchedSkills: string[];
+  domainScore: number;
+  interactionStatus: string | null;
+  reason: string;
+}
+
+export interface DomainRecommendationsResponse {
+  detectedDomains: string[];
+  activeDomain: string;
+  availableDomains: string[];
+  recommendedSkills: DomainRecommendationSkill[];
+  recommendedPeers: DomainRecommendationPeer[];
+}
+
 export interface ConnectionRequestItem {
   id: string;
   message: string | null;
@@ -618,6 +648,13 @@ export const apiService = {
       if (params?.limit) qs.set('limit', String(params.limit));
       const suffix = qs.toString() ? `?${qs.toString()}` : '';
       return requestJson<MatchesListResponse>(`/api/matches/mentors${suffix}`);
+    },
+
+    domainRecommendations: (domain?: string) => {
+      const suffix = domain?.trim() ? `?domain=${encodeURIComponent(domain.trim())}` : '';
+      return requestJson<DomainRecommendationsResponse>(
+        `/api/matches/domain-recommendations${suffix}`
+      );
     },
 
     getByUserId: (userId: string) =>

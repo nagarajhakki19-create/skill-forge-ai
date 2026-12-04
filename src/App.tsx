@@ -11,6 +11,7 @@ import { ExploreStudentsPage } from './pages/ExploreStudentsPage';
 import { MandatoryAssessmentPage } from './pages/MandatoryAssessmentPage';
 import { MentorshipPage } from './pages/MentorshipPage';
 import { MissingScreenPage } from './pages/MissingScreenPage';
+import { ModelTestPage } from './pages/ModelTestPage';
 import { PortfolioPrivacyPage } from './pages/PortfolioPrivacyPage';
 import { ProtectedDashboardPage } from './pages/ProtectedDashboardPage';
 import { SafeConnectMessagingPage } from './pages/SafeConnectMessagingPage';
@@ -70,6 +71,7 @@ export const App: React.FC = () => {
           <Route path="/admin/login" element={<StudentLoginPage />} />
           <Route path="/register" element={<StudentRegistrationPage />} />
           <Route path="/register/assessment" element={<MandatoryAssessmentPage />} />
+          {import.meta.env.DEV && <Route path="/dev/model-test" element={<ModelTestPage />} />}
 
           <Route
             path="/student/dashboard"
@@ -89,6 +91,14 @@ export const App: React.FC = () => {
           />
           <Route
             path="/safety-scanner/moderation"
+            element={
+              <RequireAuth requireAdmin>
+                <AdminModerationPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/assessment-integrity"
             element={
               <RequireAuth requireAdmin>
                 <AdminModerationPage />

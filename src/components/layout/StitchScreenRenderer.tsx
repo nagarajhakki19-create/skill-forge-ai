@@ -58,6 +58,42 @@ export const StitchScreenRenderer: React.FC<StitchScreenRendererProps> = ({ scre
       }
     }
 
+    // Ensure SafeConnect Inbox link exists in the Student Dashboard sidebar
+    if (screen.id === 'skillforge_ai_student_dashboard') {
+      const nav = container.querySelector('aside nav[aria-label="Student Navigation"]');
+      if (nav && !nav.querySelector('a[href="/messaging"]')) {
+        const connectionsLink = nav.querySelector('a[href="/connections"]');
+        const inboxLink = document.createElement('a');
+        inboxLink.setAttribute('href', '/messaging');
+        inboxLink.className =
+          'flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors';
+        inboxLink.innerHTML =
+          '<span class="material-symbols-outlined text-[18px]">chat</span><span>SafeConnect Inbox</span>';
+        if (connectionsLink && connectionsLink.parentNode === nav) {
+          connectionsLink.insertAdjacentElement('afterend', inboxLink);
+        } else {
+          nav.appendChild(inboxLink);
+        }
+      }
+    }
+
+    // Ensure Assessment Integrity Review link exists in the Admin Overview / Dashboard sidebar
+    if (
+      screen.id === 'skillforge_ai_admin_command_center_overview' ||
+      screen.id === 'skillforge_ai_admin_dashboard'
+    ) {
+      const adminNav = container.querySelector('aside nav');
+      if (adminNav && !adminNav.querySelector('a[href="/admin/moderation?tab=integrity"]')) {
+        const link = document.createElement('a');
+        link.setAttribute('href', '/admin/moderation?tab=integrity');
+        link.className =
+          'flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors';
+        link.innerHTML =
+          '<span class="material-symbols-outlined text-[18px]">fact_check</span><span>Assessment Integrity</span>';
+        adminNav.appendChild(link);
+      }
+    }
+
     // Fallback for any external images that fail to load
     const imgs = container.querySelectorAll('img');
     imgs.forEach((img) => {

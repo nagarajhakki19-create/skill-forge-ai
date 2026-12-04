@@ -15,6 +15,7 @@ import {
   sanitizeQuestionsForClient,
   selectQuestionsForDomain,
 } from '../data/questionBank.js';
+import { recordIntegrityEvent } from './integrity.service.js';
 
 export type RegistrationStatus =
   | 'DRAFT'
@@ -241,6 +242,15 @@ export async function updateCameraStatus(
     data: { cameraStatus },
     select: { cameraStatus: true },
   });
+
+  await recordIntegrityEvent({
+    assessmentSessionId: sessionId,
+    eventType: 'CAMERA_PERMISSION',
+    description: `Camera presence check set to ${cameraStatus}.`,
+    metadata: { cameraStatus },
+    serverTrusted: true,
+  });
+
   return { ok: true, cameraStatus: updated.cameraStatus as CameraStatus };
 }
 
@@ -368,6 +378,15 @@ export async function submitDomainAssessment(
       where: { id: sessionId },
       data: { status: nextSessionStatus },
     });
+  });
+
+  await recordIntegrityEvent({
+    assessmentSessionId: sessionId,
+    assessmentId,
+    eventType: 'ASSESSMENT_SUBMITTED',
+    description: `${assessment.domain} assessment submitted and scored (${score}/${maxScore}).`,
+    metadata: { domain: assessment.domain },
+    serverTrusted: true,
   });
 
   return {

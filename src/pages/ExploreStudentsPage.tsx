@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { DomainRecommendationsPanel } from '../components/matching/DomainRecommendationsPanel';
 import { StudentShell } from '../components/layout/StudentShell';
 import {
   ApiError,
   apiService,
+  type DomainRecommendationsResponse,
   type MatchCategory,
   type MatchResultItem,
   type ProficiencyLevel,
@@ -46,6 +48,9 @@ export const ExploreStudentsPage: React.FC = () => {
 
   // Profile preview modal
   const [previewMatch, setPreviewMatch] = useState<MatchResultItem | null>(null);
+  const [connectingId, setConnectingId] = useState<string | null>(null);
+  const [domainRecs, setDomainRecs] = useState<DomainRecommendationsResponse | null>(null);
+  const [loadingDomainRecs, setLoadingDomainRecs] = useState(false);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -76,13 +81,26 @@ export const ExploreStudentsPage: React.FC = () => {
     }
   }, [matchCategory, search, college, skillCategory, proficiency, page]);
 
+  const loadDomainRecs = useCallback(async (domain?: string) => {
+    setLoadingDomainRecs(true);
+    try {
+      const res = await apiService.matches.domainRecommendations(domain);
+      setDomainRecs(res);
+    } catch {
+      // Keep Explore page usable even if recommendations fail
+    } finally {
+      setLoadingDomainRecs(false);
+    }
+  }, []);
+
   useEffect(() => {
     document.title = 'Explore Students — SkillForge AI';
     apiService.skills
       .categories()
       .then((res) => setCategories(res.categories))
       .catch(() => null);
-  }, []);
+    loadDomainRecs();
+  }, [loadDomainRecs]);
 
   useEffect(() => {
     const q = searchParams.get('search');
@@ -148,6 +166,24 @@ export const ExploreStudentsPage: React.FC = () => {
     }
   };
 
+  const handleConnect = async (item: MatchResultItem) => {
+    if (connectingId) return;
+    setConnectingId(item.userId);
+    try {
+      await apiService.connections.request({ receiverId: item.userId });
+      setMatches((prev) =>
+        prev.map((m) =>
+          m.userId === item.userId ? { ...m, interactionStatus: 'REQUESTED' } : m
+        )
+      );
+      showToast(`Connection request sent to ${item.name}.`);
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Unable to send connection request.');
+    } finally {
+      setConnectingId(null);
+    }
+  };
+
   return (
     <StudentShell
       headerRight={
@@ -193,6 +229,21 @@ export const ExploreStudentsPage: React.FC = () => {
             />
           </div>
         </section>
+
+        <DomainRecommendationsPanel
+          data={domainRecs}
+          loading={loadingDomainRecs}
+          onSelectDomain={(dom) => loadDomainRecs(dom)}
+          onUpdated={() => {
+            loadMatches();
+            loadDomainRecs(domainRecs?.activeDomain);
+          }}
+          onFilterDomainInExplore={(dom) => {
+            setSkillCategory(dom);
+            setPage(1);
+          }}
+          onNotify={showToast}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Filter Sidebar */}
@@ -497,13 +548,27 @@ export const ExploreStudentsPage: React.FC = () => {
                         </button>
                         <button
                           type="button"
+                          onClick={() => handleConnect(item)}
+                          disabled={
+                            connectingId === item.userId || item.interactionStatus === 'REQUESTED'
+                          }
+                          className="px-3 py-1.5 rounded bg-secondary text-on-secondary font-label text-label-sm hover:opacity-90 disabled:opacity-60"
+                        >
+                          {item.interactionStatus === 'REQUESTED'
+                            ? 'Requested'
+                            : connectingId === item.userId
+                            ? 'Sending...'
+                            : 'Connect'}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() =>
                             handleInteraction(item.userId, 'SAVED', item.primaryCategory)
                           }
                           disabled={item.interactionStatus === 'SAVED'}
                           className="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-electric-violet disabled:opacity-60"
                         >
-                          {item.interactionStatus === 'SAVED' ? 'Saved' : 'Save Match'}
+                          {item.interactionStatus === 'SAVED' ? 'Saved' : 'Save'}
                         </button>
                       </div>
                     </div>

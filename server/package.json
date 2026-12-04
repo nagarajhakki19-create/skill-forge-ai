@@ -11,6 +11,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx prisma/seed.ts",
+    "prisma:seed-mentors": "tsx prisma/seedMentors.ts",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {

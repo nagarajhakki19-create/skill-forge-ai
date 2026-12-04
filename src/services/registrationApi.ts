@@ -56,6 +56,45 @@ export interface SessionBundle {
   assessments: AssessmentItem[];
 }
 
+export type IntegrityEventType =
+  | 'ASSESSMENT_STARTED'
+  | 'CAMERA_PERMISSION'
+  | 'CAMERA_DISCONNECTED'
+  | 'ZERO_PERSON_WARNING'
+  | 'MULTIPLE_PEOPLE_WARNING'
+  | 'DETECTION_UNAVAILABLE'
+  | 'HEAD_MOVEMENT_PATTERN'
+  | 'HEAD_ORIENTATION_REMINDER'
+  | 'FACE_DETECTION_UNAVAILABLE'
+  | 'VISIBILITY_HIDDEN'
+  | 'ASSESSMENT_TAB_HIDDEN'
+  | 'ASSESSMENT_TAB_VISIBLE'
+  | 'WINDOW_BLUR'
+  | 'WINDOW_FOCUS'
+  | 'FULLSCREEN_ENTER'
+  | 'FULLSCREEN_EXIT'
+  | 'ASSESSMENT_SUBMITTED';
+
+export type IntegritySeverity = 'INFO' | 'WARNING' | 'REVIEW_REQUIRED';
+export type IntegrityReviewStatus = 'PENDING' | 'REVIEWED' | 'NEEDS_FOLLOW_UP' | 'DISMISSED';
+
+export interface AssessmentIntegrityEventItem {
+  id: string;
+  assessmentSessionId: string;
+  assessmentId: string | null;
+  eventType: IntegrityEventType;
+  severity: IntegritySeverity;
+  description: string;
+  metadata: Record<string, unknown>;
+  occurredAt: string;
+  reviewStatus: IntegrityReviewStatus;
+  studentExplanation: string | null;
+  reviewedAt: string | null;
+  reviewerId?: string | null;
+  reviewerName?: string | null;
+  reviewerNotes?: string | null;
+}
+
 const REG_SESSION_KEY = 'sf_reg_session_id';
 const AUTH_TOKEN_KEY = 'sf_auth_token';
 
@@ -226,4 +265,37 @@ export const registrationApi = {
       student?: Record<string, unknown>;
     };
   },
+
+  recordIntegrityEvent: (
+    sessionId: string,
+    payload: {
+      eventType: IntegrityEventType;
+      assessmentId?: string;
+      description?: string;
+      metadata?: Record<string, string | number | boolean>;
+    }
+  ) =>
+    apiJson<{ success: boolean; deduplicated: boolean; event: AssessmentIntegrityEventItem }>(
+      `/api/registration/sessions/${encodeURIComponent(sessionId)}/events`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  getIntegrityEvents: (sessionId: string) =>
+    apiJson<{ success: boolean; events: AssessmentIntegrityEventItem[] }>(
+      `/api/registration/sessions/${encodeURIComponent(sessionId)}/events`
+    ),
+
+  submitEventExplanation: (sessionId: string, eventId: string, explanation: string) =>
+    apiJson<{ success: boolean; event: AssessmentIntegrityEventItem }>(
+      `/api/registration/sessions/${encodeURIComponent(sessionId)}/events/${encodeURIComponent(
+        eventId
+      )}/explanation`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ explanation }),
+      }
+    ),
 };
