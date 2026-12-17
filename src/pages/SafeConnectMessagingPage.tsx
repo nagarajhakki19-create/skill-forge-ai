@@ -17,6 +17,14 @@ interface QuickPeer {
   kind: 'Connection' | 'Mentorship';
 }
 
+interface DiscoverMember {
+  id: string;
+  name: string;
+  subtitle: string;
+  isMentor: boolean;
+  pendingSent: boolean;
+}
+
 function getInitials(name?: string): string {
   if (!name) return 'SF';
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -68,6 +76,8 @@ export const SafeConnectMessagingPage: React.FC = () => {
   const [currentUserId, setCurrentUserId] = useState<string>(user?.id ?? '');
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [quickPeers, setQuickPeers] = useState<QuickPeer[]>([]);
+  const [discoverMembers, setDiscoverMembers] = useState<DiscoverMember[]>([]);
+  const [connectingPeerId, setConnectingPeerId] = useState<string | null>(null);
   const [loadingConvs, setLoadingConvs] = useState(true);
   const [startingConvPeerId, setStartingConvPeerId] = useState<string | null>(null);
   const [activeConvId, setActiveConvId] = useState<string>(requestedConvId);
@@ -87,9 +97,15 @@ export const SafeConnectMessagingPage: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [profileBlocked, setProfileBlocked] = useState(false);
+  const [restrictionNotice, setRestrictionNotice] = useState<string | null>(null);
   const [warningPrompt, setWarningPrompt] = useState<{ reason: string; draftText: string } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [appealedIds, setAppealedIds] = useState<Set<string>>(new Set());
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+  const [moderationHealth, setModerationHealth] = useState<{
+    available: boolean;
+    modelId: string;
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -97,10 +113,13 @@ export const SafeConnectMessagingPage: React.FC = () => {
   const loadConversations = useCallback(async () => {
     setLoadingConvs(true);
     try {
-      const [data, connRes, mentRes] = await Promise.all([
+      const [data, connRes, mentRes, reqRes, matchRes, mentorMatchRes] = await Promise.all([
         safeConnectApi.getConversations(),
         apiService.connections.list().catch(() => ({ connections: [] })),
         apiService.mentorship.list().catch(() => ({ mentorships: [] })),
+        apiService.connections.requests().catch(() => ({ received: [], sent: [] })),
+        apiService.matches.list({ limit: 12 }).catch(() => ({ matches: [] })),
+        apiService.matches.mentors({ limit: 8 }).catch(() => ({ matches: [] })),
       ]);
 
       setCurrentUserId(data.user.id);
@@ -133,6 +152,26 @@ export const SafeConnectMessagingPage: React.FC = () => {
         }
       }
       setQuickPeers(Array.from(peerMap.values()));
+
+      const sentRequestIds = new Set(reqRes.sent.map((r) => r.user.id));
+      const connectedOrQuickIds = new Set([
+        data.user.id,
+        ...existingPeerIds,
+        ...peerMap.keys(),
+        ...connRes.connections.map((c) => c.user.id),
+      ]);
+      const discoverMap = new Map<string, DiscoverMember>();
+      for (const m of [...mentorMatchRes.matches, ...matchRes.matches]) {
+        if (connectedOrQuickIds.has(m.userId) || discoverMap.has(m.userId)) continue;
+        discoverMap.set(m.userId, {
+          id: m.userId,
+          name: m.name,
+          subtitle: `${m.college} · ${m.department}`,
+          isMentor: Boolean(m.openToMentoring),
+          pendingSent: sentRequestIds.has(m.userId),
+        });
+      }
+      setDiscoverMembers(Array.from(discoverMap.values()).slice(0, 6));
 
       setActiveConvId((prev) => {
         if (requestedConvId && data.conversations.some((c) => c.id === requestedConvId)) {
@@ -171,10 +210,15 @@ export const SafeConnectMessagingPage: React.FC = () => {
   useEffect(() => {
     document.title = 'SafeConnect Inbox — SkillForge AI';
     loadConversations().catch((e) => setToastMsg(e instanceof Error ? e.message : 'Unable to load inbox.'));
+    safeConnectApi
+      .getModerationStatus()
+      .then((h) => setModerationHealth({ available: h.available, modelId: h.modelId }))
+      .catch(() => setModerationHealth({ available: false, modelId: 'microsoft/mdeberta-v3-base' }));
   }, [loadConversations]);
 
   useEffect(() => {
     setProfileBlocked(false);
+    setRestrictionNotice(null);
     setWarningPrompt(null);
     if (!activeConvId) {
       setMessages([]);
@@ -239,6 +283,27 @@ export const SafeConnectMessagingPage: React.FC = () => {
     }
   };
 
+  const handleQuickConnect = async (peerId: string, name: string) => {
+    if (connectingPeerId) return;
+    setConnectingPeerId(peerId);
+    setToastMsg(null);
+    try {
+      await apiService.connections.request({ receiverId: peerId });
+      setDiscoverMembers((prev) =>
+        prev.map((m) => (m.id === peerId ? { ...m, pendingSent: true } : m))
+      );
+      setToastMsg(`Connection request sent to ${name}.`);
+    } catch (err) {
+      setToastMsg(
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : 'Unable to send connection request.'
+      );
+    } finally {
+      setConnectingPeerId(null);
+    }
+  };
+
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
@@ -299,22 +364,35 @@ export const SafeConnectMessagingPage: React.FC = () => {
         if (res.message) {
           setMessages((prev) => [...prev, res.message!]);
         }
-        if (res.profileBlocked) {
-          setProfileBlocked(true);
-          setConnectionStatus('BLOCKED');
-          setBlockedBy(activeConv?.peer?.id ?? 'SYSTEM');
+        if (res.serviceUnavailable) {
           setToastMsg(
             res.reason ||
-              'Violence or abusive language detected. Your profile has been blocked and reported to SafeConnect Administrators.'
+              'Moderation service is unavailable. Your message was held safely and was not delivered. Use Retry Moderation on the held message.'
           );
+        } else if (res.profileBlocked || res.temporaryRestrictionApplied) {
+          const notice =
+            res.reason ||
+            'Violent threat or severe abuse detected by SafeConnect AI. Your account has been blocked from messaging in this conversation and reported to Administrators.';
+          setProfileBlocked(true);
+          setRestrictionNotice(notice);
+          setConnectionStatus('BLOCKED');
+          setBlockedBy(activeConv?.peer?.id ?? 'SYSTEM');
+          setToastMsg(notice);
         } else if (res.outcome === 'BLOCKED') {
-          setToastMsg('Message blocked by SafeConnect and logged for moderation.');
+          setToastMsg(res.reason || 'Message blocked by SafeConnect AI and reported to Administrators.');
         } else if (res.outcome === 'PENDING_REVIEW') {
-          setToastMsg('Message held for SafeConnect moderator review before delivery.');
+          setToastMsg(res.reason || 'Message held for SafeConnect moderator review before delivery.');
         }
         loadConversations().catch(() => null);
       }
     } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setProfileBlocked(true);
+        setRestrictionNotice(err.message);
+        setConnectionStatus('BLOCKED');
+        setBlockedBy('SYSTEM');
+        setInputText('');
+      }
       setToastMsg(err instanceof Error ? err.message : 'Unable to send message.');
     } finally {
       setSending(false);
@@ -357,6 +435,28 @@ export const SafeConnectMessagingPage: React.FC = () => {
     }
   };
 
+  const handleRetryModeration = async (messageId: string) => {
+    if (retryingId) return;
+    setRetryingId(messageId);
+    setToastMsg(null);
+    try {
+      const res = await safeConnectApi.retryMessageModeration(messageId);
+      setMessages((prev) => prev.map((m) => (m.id === messageId ? res.message : m)));
+      if (res.serviceUnavailable) {
+        setToastMsg('Moderation service is still unavailable. Message remains safely held.');
+      } else if (res.outcome === 'SAFE') {
+        setToastMsg('Moderation verified safe — message delivered to recipient.');
+      } else {
+        setToastMsg(res.reason || 'Message updated after moderation check.');
+      }
+      loadConversations().catch(() => null);
+    } catch (err) {
+      setToastMsg(err instanceof Error ? err.message : 'Retry moderation failed.');
+    } finally {
+      setRetryingId(null);
+    }
+  };
+
   const handleAppeal = async (messageId: string) => {
     try {
       await safeConnectApi.appealMessage(
@@ -379,7 +479,11 @@ export const SafeConnectMessagingPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant font-mono text-label-sm text-cyan">
             <span className="material-symbols-outlined text-[14px]">verified_user</span>
-            <span>SafeConnect Protected</span>
+            <span>
+              {moderationHealth && !moderationHealth.available
+                ? 'SafeConnect Fail-Closed (AI Offline)'
+                : 'SafeConnect mDeBERTa Active'}
+            </span>
           </span>
           {user?.role === 'ADMIN' && (
             <Link
@@ -464,7 +568,9 @@ export const SafeConnectMessagingPage: React.FC = () => {
                 <div className="p-4 rounded-lg bg-surface border border-outline-variant text-body-sm text-on-surface-variant text-center">
                   Loading conversations...
                 </div>
-              ) : filteredConversations.length === 0 && filteredQuickPeers.length === 0 ? (
+              ) : filteredConversations.length === 0 &&
+                filteredQuickPeers.length === 0 &&
+                discoverMembers.length === 0 ? (
                 <div className="p-5 rounded-lg bg-surface border border-outline-variant text-center flex flex-col items-center gap-2">
                   <span className="material-symbols-outlined text-cyan text-[26px]">chat</span>
                   <p className="font-headline text-title-md text-on-surface">
@@ -562,6 +668,47 @@ export const SafeConnectMessagingPage: React.FC = () => {
                             {startingConvPeerId === peer.id ? 'progress_activity' : 'add_comment'}
                           </span>
                         </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {discoverMembers.length > 0 && (
+                    <div className="pt-3 mt-1 border-t border-outline-variant flex flex-col gap-2">
+                      <span className="font-label text-label-sm text-on-surface-variant uppercase tracking-wider px-1">
+                        Connect With Members ({discoverMembers.length})
+                      </span>
+                      {discoverMembers.map((member) => (
+                        <div
+                          key={member.id}
+                          className="p-2.5 rounded-lg border border-outline-variant bg-surface-container-low flex items-center justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-label-sm shrink-0">
+                              {getInitials(member.name)}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="font-label text-label-md text-on-surface truncate">
+                                {member.name}
+                              </p>
+                              <p className="font-body text-body-sm text-on-surface-variant truncate">
+                                {member.isMentor ? 'Mentor · ' : ''}
+                                {member.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={member.pendingSent || connectingPeerId === member.id}
+                            onClick={() => handleQuickConnect(member.id, member.name)}
+                            className="shrink-0 px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm disabled:opacity-50"
+                          >
+                            {member.pendingSent
+                              ? 'Pending'
+                              : connectingPeerId === member.id
+                              ? 'Sending...'
+                              : 'Connect'}
+                          </button>
+                        </div>
                       ))}
                     </div>
                   )}
@@ -664,13 +811,22 @@ export const SafeConnectMessagingPage: React.FC = () => {
                     <span className="material-symbols-outlined text-error text-[20px] mt-0.5">
                       gpp_bad
                     </span>
-                    <div>
+                    <div className="flex-1">
                       <div className="font-headline text-title-md">
-                        Profile Blocked &amp; Reported to Admin
+                        User Blocked &amp; Reported to Admin
                       </div>
                       <p className="font-body text-body-sm mt-0.5">
-                        SafeConnect AI detected violence or abusive language. Your profile has been blocked from messaging and this incident has been reported to SafeConnect Administrators.
+                        {restrictionNotice ||
+                          'SafeConnect AI detected violent or severe abusive content. The sender has been blocked from messaging in this conversation and the incident was reported to SafeConnect Administrators for review.'}
                       </p>
+                      {user?.role === 'ADMIN' && (
+                        <Link
+                          to="/admin/moderation"
+                          className="inline-flex items-center gap-1 mt-2 text-label-sm font-label underline text-on-error-container"
+                        >
+                          Open Admin Moderation Queue
+                        </Link>
+                      )}
                     </div>
                   </div>
                 )}
@@ -720,16 +876,36 @@ export const SafeConnectMessagingPage: React.FC = () => {
                           >
                             {isHeldOrBlocked && (
                               <div className="flex items-center justify-between gap-2 flex-wrap">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container border border-warning/60 font-mono text-[11px] text-warning">
+                                <span
+                                  data-testid="moderation-status-badge"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container border border-warning/60 font-mono text-[11px] text-warning"
+                                >
                                   <span className="material-symbols-outlined text-[13px]">
                                     gpp_maybe
                                   </span>
-                                  {msg.moderationStatus === 'BLOCKED'
-                                    ? 'Blocked — Not Delivered'
-                                    : 'Pending Moderator Review — Not Delivered'}
+                                  {msg.moderationCategory === 'MODERATION_UNAVAILABLE'
+                                    ? 'Moderation Unavailable — Safely Held'
+                                    : msg.moderationStatus === 'BLOCKED'
+                                      ? `Blocked (${msg.moderationCategory ?? 'POLICY'}) — Not Delivered`
+                                      : `Held for Review (${msg.moderationCategory ?? 'REVIEW'}) — Not Delivered`}
                                 </span>
+                                {typeof msg.moderationConfidence === 'number' && (
+                                  <span className="font-mono text-[10px] text-on-surface-variant">
+                                    conf {Math.round(msg.moderationConfidence * 100)}%
+                                  </span>
+                                )}
                               </div>
                             )}
+
+                            {!isHeldOrBlocked &&
+                              msg.moderationCategory === 'EDUCATIONAL_OR_REPORTING_CONTEXT' && (
+                                <div className="flex items-center gap-1 font-mono text-[10px] text-cyan">
+                                  <span className="material-symbols-outlined text-[12px]">
+                                    school
+                                  </span>
+                                  <span>Educational / Reporting Context Verified · Safe</span>
+                                </div>
+                              )}
 
                             {msg.content && (
                               <p className="font-body text-body-md break-words">
@@ -767,27 +943,41 @@ export const SafeConnectMessagingPage: React.FC = () => {
                             )}
 
                             {isHeldOrBlocked && msg.moderationReason && (
-                              <div className="flex items-center justify-between gap-3 pt-1 border-t border-outline-variant/50">
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-outline-variant/50">
                                 <span className="font-body text-body-sm text-on-surface-variant">
                                   {msg.moderationReason}
                                 </span>
-                                {isAppealRejected ? (
-                                  <span className="font-mono text-label-sm text-error shrink-0">
-                                    Confirmed Blocked
-                                  </span>
-                                ) : isAppealed ? (
-                                  <span className="font-mono text-label-sm text-cyan shrink-0">
-                                    Appeal Pending
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleAppeal(msg.id)}
-                                    className="shrink-0 px-2.5 py-1 rounded bg-surface-container border border-outline-variant hover:border-cyan font-label text-label-sm text-cyan"
-                                  >
-                                    Appeal
-                                  </button>
-                                )}
+                                <div className="flex items-center gap-2 shrink-0">
+                                  {msg.moderationCategory === 'MODERATION_UNAVAILABLE' && (
+                                    <button
+                                      type="button"
+                                      disabled={retryingId === msg.id}
+                                      onClick={() => handleRetryModeration(msg.id)}
+                                      className="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm disabled:opacity-50"
+                                    >
+                                      {retryingId === msg.id ? 'Retrying...' : 'Retry Moderation'}
+                                    </button>
+                                  )}
+                                  {isAppealRejected ? (
+                                    <span className="font-mono text-label-sm text-error">
+                                      Confirmed Blocked
+                                    </span>
+                                  ) : isAppealed ? (
+                                    <span className="font-mono text-label-sm text-cyan">
+                                      Appeal Pending
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAppeal(msg.id)}
+                                      className="px-2.5 py-1 rounded bg-surface-container border border-outline-variant hover:border-cyan font-label text-label-sm text-cyan"
+                                    >
+                                      {msg.moderationCategory === 'MODERATION_UNAVAILABLE'
+                                        ? 'Request Support'
+                                        : 'Appeal'}
+                                    </button>
+                                  )}
+                                </div>
                               </div>
                             )}
                           </div>

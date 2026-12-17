@@ -50,12 +50,16 @@ export const MandatoryAssessmentPage: React.FC = () => {
   const [explainingEventId, setExplainingEventId] = useState<string | null>(null);
   const [explanationText, setExplanationText] = useState('');
   const [savingExplanation, setSavingExplanation] = useState(false);
+  const [autoEndedReason, setAutoEndedReason] = useState<string | null>(null);
 
   const startedLoggedRef = useRef<string | null>(null);
   const prevStatusRef = useRef<string>('DETECTION_UNAVAILABLE');
   const prevModelErrorRef = useRef<string | null>(null);
   const activeAssessmentIdRef = useRef<string | undefined>(undefined);
   activeAssessmentIdRef.current = assessments[activeIdx]?.id;
+  const assessmentsRef = useRef<AssessmentItem[]>([]);
+  assessmentsRef.current = assessments;
+  const autoEndingRef = useRef(false);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -71,8 +75,14 @@ export const MandatoryAssessmentPage: React.FC = () => {
 
   const allSubmitted =
     assessments.length > 0 && assessments.every((a) => a.status === 'SUBMITTED');
+  const isTabViolationLocked =
+    session?.status === 'TAB_VIOLATION_LOCKED' || Boolean(autoEndedReason);
   const needsCameraCheck = Boolean(
-    session && session.cameraRequired && session.cameraStatus === 'PENDING' && !allSubmitted
+    session &&
+      session.cameraRequired &&
+      session.cameraStatus === 'PENDING' &&
+      !allSubmitted &&
+      !isTabViolationLocked
   );
 
   const refreshEvents = useCallback(async (sessId: string) => {
@@ -194,17 +204,57 @@ export const MandatoryAssessmentPage: React.FC = () => {
     },
   });
 
-  const browserMonitor = useBrowserVisibilityMonitor({
-    enabled: Boolean(session && !needsCameraCheck && !allSubmitted),
-    onEvent: (ev) => {
-      if (session) {
-        logEvent(
-          session.id,
-          ev.eventType,
-          ev.metadata,
-          activeAssessmentIdRef.current
+  const handleAutoEndOnTabSwitch = useCallback(
+    async (sess: RegistrationSession) => {
+      if (autoEndingRef.current) return;
+      autoEndingRef.current = true;
+      const reason =
+        'Test automatically ended because another browser tab was opened or switched to during the active assessment.';
+      setAutoEndedReason(reason);
+      stopCamera();
+
+      const answersByAssessmentId: Record<string, Record<string, number>> = {};
+      for (const a of assessmentsRef.current) {
+        if (a.status !== 'SUBMITTED') {
+          answersByAssessmentId[a.id] = a.answers;
+        }
+      }
+
+      try {
+        const res = await registrationApi.autoEndSession(sess.id, {
+          reason,
+          answersByAssessmentId,
+        });
+        setAssessments(res.assessments);
+        setSession({ ...sess, status: res.sessionStatus });
+        setReviewMode(false);
+        setConfirmChecked(false);
+        refreshEvents(sess.id);
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : 'Assessment auto-ended on tab switch, but failed syncing final score.'
         );
       }
+    },
+    [stopCamera, refreshEvents]
+  );
+
+  const browserMonitor = useBrowserVisibilityMonitor({
+    enabled: Boolean(session && !needsCameraCheck && !allSubmitted && !isTabViolationLocked),
+    onEvent: (ev) => {
+      if (!session) return;
+      if (ev.eventType === 'ASSESSMENT_TAB_HIDDEN') {
+        void handleAutoEndOnTabSwitch(session);
+        return;
+      }
+      logEvent(
+        session.id,
+        ev.eventType,
+        ev.metadata,
+        activeAssessmentIdRef.current
+      );
     },
   });
 
@@ -242,8 +292,17 @@ export const MandatoryAssessmentPage: React.FC = () => {
       setActiveIdx(firstPending >= 0 ? firstPending : 0);
       setQuestionIdx(0);
       setReviewMode(false);
-      if (bundle.session.status === 'ASSESSMENT_COMPLETED' || bundle.session.status === 'COMPLETED') {
+      if (
+        bundle.session.status === 'ASSESSMENT_COMPLETED' ||
+        bundle.session.status === 'TAB_VIOLATION_LOCKED' ||
+        bundle.session.status === 'COMPLETED'
+      ) {
         stopCamera();
+      }
+      if (bundle.session.status === 'TAB_VIOLATION_LOCKED') {
+        setAutoEndedReason(
+          'Assessment terminated and Student Dashboard access locked because another browser tab was opened during the test.'
+        );
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load registration session.');
@@ -697,8 +756,8 @@ export const MandatoryAssessmentPage: React.FC = () => {
                 Shows a local live preview and uses on-device MediaPipe EfficientDet-Lite0 & Face Landmarker to verify presence and approximate head orientation locally.
               </li>
               <li className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-cyan text-[16px] mt-0.5">fullscreen</span>
-                <strong>Tab visibility &amp; fullscreen:</strong> Browser focus transitions and optional fullscreen changes are recorded softly without ever resetting or losing your answers.
+                <span className="material-symbols-outlined text-warning text-[16px] mt-0.5">tab</span>
+                <strong>Single-tab test rule:</strong> Opening or switching to another browser tab during the active assessment will automatically end the test and keep the Student Dashboard locked.
               </li>
               <li className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-success text-[16px] mt-0.5">shield</span>
@@ -742,16 +801,40 @@ export const MandatoryAssessmentPage: React.FC = () => {
               </Button>
             </div>
           </Card>
-        ) : allSubmitted ? (
-          /* All Assessments Completed -> Finalize Registration */
+        ) : allSubmitted || isTabViolationLocked ? (
+          /* All Assessments Completed OR Locked due to Tab Violation */
           <Card variant="elevated" className="max-w-3xl mx-auto space-y-6">
+            {isTabViolationLocked && (
+              <div
+                role="alert"
+                data-testid="auto-ended-banner"
+                className="rounded-md bg-error-container border border-error p-4 flex items-start gap-3 text-on-error-container"
+              >
+                <span className="material-symbols-outlined text-error text-[20px] mt-0.5">
+                  gpp_bad
+                </span>
+                <div>
+                  <div className="font-headline text-title-md">
+                    Assessment Automatically Ended &amp; Dashboard Locked (New Browser Tab Detected)
+                  </div>
+                  <p className="font-body text-body-sm mt-0.5">
+                    {autoEndedReason ||
+                      'Another browser tab was opened during the active assessment. Your Student Dashboard cannot be unlocked without administrator review.'}
+                  </p>
+                </div>
+              </div>
+            )}
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div>
-                <Badge variant="success" dot>
-                  All Mandatory Assessments Submitted
+                <Badge variant={isTabViolationLocked ? 'error' : 'success'} dot>
+                  {isTabViolationLocked
+                    ? 'Locked — Dashboard Access Blocked'
+                    : 'All Mandatory Assessments Submitted'}
                 </Badge>
                 <h2 className="font-headline text-headline-lg text-on-surface mt-2">
-                  Ready to Activate Your Student Account
+                  {isTabViolationLocked
+                    ? 'Account Activation & Dashboard Locked'
+                    : 'Ready to Activate Your Student Account'}
                 </h2>
               </div>
             </div>
@@ -780,15 +863,30 @@ export const MandatoryAssessmentPage: React.FC = () => {
 
             {sessionActivityCard}
 
-            <Button
-              variant="primary"
-              icon="check_circle"
-              disabled={finalizing}
-              onClick={handleCompleteRegistration}
-              className="w-full py-3"
-            >
-              {finalizing ? 'Activating Account...' : 'Finalize Registration & Open Student Dashboard'}
-            </Button>
+            {isTabViolationLocked ? (
+              <div
+                data-testid="dashboard-locked-notice"
+                className="rounded-lg bg-surface-container-low border border-error/50 p-4 flex flex-wrap items-center justify-between gap-3"
+              >
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Dashboard unlock is disabled because a new browser tab was opened during the test.
+                  Please contact an administrator for review.
+                </p>
+                <Button variant="secondary" icon="home" onClick={() => navigate('/')}>
+                  Return Home
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="primary"
+                icon="check_circle"
+                disabled={finalizing}
+                onClick={handleCompleteRegistration}
+                className="w-full py-3"
+              >
+                {finalizing ? 'Activating Account...' : 'Finalize Registration & Open Student Dashboard'}
+              </Button>
+            )}
           </Card>
         ) : activeAssessment ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

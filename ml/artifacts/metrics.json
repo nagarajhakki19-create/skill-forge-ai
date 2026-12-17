@@ -1,0 +1,397 @@
+{
+  "base_model": "microsoft/mdeberta-v3-base",
+  "checkpoint_dir": "C:\\Users\\THINKPAD T14\\Desktop\\skill-forge ai\\skill-forge-ai-main\\ml\\artifacts\\mdeberta-safeconnect",
+  "labels": [
+    "SAFE",
+    "PROFANITY",
+    "TARGETED_ABUSE",
+    "HARASSMENT",
+    "VIOLENT_THREAT",
+    "EDUCATIONAL_OR_REPORTING_CONTEXT",
+    "UNCERTAIN"
+  ],
+  "trainable_parameters": 29342215,
+  "total_parameters": 278814727,
+  "epochs": 6,
+  "duration_sec": 295.6,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.9638,
+      "val_accuracy": 0.2308,
+      "val_macro_f1": 0.0536
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.9279,
+      "val_accuracy": 0.2564,
+      "val_macro_f1": 0.2076
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.6961,
+      "val_accuracy": 0.7179,
+      "val_macro_f1": 0.7084
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.2394,
+      "val_accuracy": 0.7179,
+      "val_macro_f1": 0.7001
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.8759,
+      "val_accuracy": 0.7692,
+      "val_macro_f1": 0.7612
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.7494,
+      "val_accuracy": 0.7692,
+      "val_macro_f1": 0.7612
+    }
+  ],
+  "validation_metrics": {
+    "total_samples": 39,
+    "accuracy": 0.7692,
+    "macro_precision": 0.8458,
+    "macro_recall": 0.7429,
+    "macro_f1": 0.7612,
+    "harm_false_positive_rate": 0.0,
+    "harm_false_negative_rate": 0.0667,
+    "per_class": {
+      "SAFE": {
+        "precision": 0.6923,
+        "recall": 1.0,
+        "f1": 0.8182,
+        "fpr": 0.1333,
+        "fnr": 0.0,
+        "support": 9
+      },
+      "PROFANITY": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 5
+      },
+      "TARGETED_ABUSE": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "fpr": 0.0,
+        "fnr": 0.2,
+        "support": 5
+      },
+      "HARASSMENT": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "fpr": 0.0294,
+        "fnr": 0.2,
+        "support": 5
+      },
+      "VIOLENT_THREAT": {
+        "precision": 0.4286,
+        "recall": 0.6,
+        "f1": 0.5,
+        "fpr": 0.1176,
+        "fnr": 0.4,
+        "support": 5
+      },
+      "EDUCATIONAL_OR_REPORTING_CONTEXT": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "fpr": 0.0,
+        "fnr": 0.4,
+        "support": 5
+      },
+      "UNCERTAIN": {
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "fpr": 0.0,
+        "fnr": 0.6,
+        "support": 5
+      }
+    },
+    "per_language": {
+      "en": {
+        "count": 15,
+        "accuracy": 0.8,
+        "macro_precision": 0.7024,
+        "macro_recall": 0.7857,
+        "macro_f1": 0.7367,
+        "harm_fpr_on_benign": 0.0,
+        "harm_fnr_missed_to_benign": 0.0
+      },
+      "hi": {
+        "count": 8,
+        "accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "harm_fpr_on_benign": 0.0,
+        "harm_fnr_missed_to_benign": 0.0
+      },
+      "kn": {
+        "count": 8,
+        "accuracy": 0.625,
+        "macro_precision": 0.4286,
+        "macro_recall": 0.5714,
+        "macro_f1": 0.4714,
+        "harm_fpr_on_benign": 0.0,
+        "harm_fnr_missed_to_benign": 0.0
+      },
+      "mixed": {
+        "count": 8,
+        "accuracy": 0.625,
+        "macro_precision": 0.5,
+        "macro_recall": 0.5714,
+        "macro_f1": 0.5238,
+        "harm_fpr_on_benign": 0.0,
+        "harm_fnr_missed_to_benign": 0.3333
+      }
+    },
+    "confusion_matrix": [
+      [
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1,
+        3,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        2,
+        0,
+        2
+      ]
+    ],
+    "avg_confidence": 0.5101
+  },
+  "test_metrics": {
+    "total_samples": 44,
+    "accuracy": 0.8409,
+    "macro_precision": 0.8729,
+    "macro_recall": 0.8143,
+    "macro_f1": 0.8175,
+    "harm_false_positive_rate": 0.0526,
+    "harm_false_negative_rate": 0.0667,
+    "per_class": {
+      "SAFE": {
+        "precision": 0.8125,
+        "recall": 1.0,
+        "f1": 0.8966,
+        "fpr": 0.0968,
+        "fnr": 0.0,
+        "support": 13
+      },
+      "PROFANITY": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "fpr": 0.0256,
+        "fnr": 0.0,
+        "support": 5
+      },
+      "TARGETED_ABUSE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "fnr": 0.0,
+        "support": 5
+      },
+      "HARASSMENT": {
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.6667,
+        "fpr": 0.0256,
+        "fnr": 0.4,
+        "support": 5
+      },
+      "VIOLENT_THREAT": {
+        "precision": 0.7143,
+        "recall": 1.0,
+        "f1": 0.8333,
+        "fpr": 0.0513,
+        "fnr": 0.0,
+        "support": 5
+      },
+      "EDUCATIONAL_OR_REPORTING_CONTEXT": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "fpr": 0.0,
+        "fnr": 0.5,
+        "support": 6
+      },
+      "UNCERTAIN": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "fpr": 0.0,
+        "fnr": 0.4,
+        "support": 5
+      }
+    },
+    "per_language": {
+      "en": {
+        "count": 17,
+        "accuracy": 0.8824,
+        "macro_precision": 0.9238,
+        "macro_recall": 0.881,
+        "macro_f1": 0.8794,
+        "harm_fpr_on_benign": 0.0,
+        "harm_fnr_missed_to_benign": 0.1667
+      },
+      "hi": {
+        "count": 9,
+        "accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "harm_fpr_on_benign": 0.0,
+        "harm_fnr_missed_to_benign": 0.0
+      },
+      "kn": {
+        "count": 9,
+        "accuracy": 0.6667,
+        "macro_precision": 0.4762,
+        "macro_recall": 0.5714,
+        "macro_f1": 0.5,
+        "harm_fpr_on_benign": 0.25,
+        "harm_fnr_missed_to_benign": 0.0
+      },
+      "mixed": {
+        "count": 9,
+        "accuracy": 0.7778,
+        "macro_precision": 0.6571,
+        "macro_recall": 0.7143,
+        "macro_f1": 0.6786,
+        "harm_fpr_on_benign": 0.0,
+        "harm_fnr_missed_to_benign": 0.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        3,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        3
+      ]
+    ],
+    "avg_confidence": 0.543
+  }
+}

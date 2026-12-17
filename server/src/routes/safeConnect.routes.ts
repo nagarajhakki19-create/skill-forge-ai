@@ -17,8 +17,10 @@ import { validateRequest } from '../middleware/validate.js';
 import {
   getConversationMessages,
   listConversations,
+  retryPendingModerationMessage,
   sendSafeConnectMessage,
 } from '../services/messaging.service.js';
+import { checkMdebertaServiceHealth } from '../services/mdebertaClient.service.js';
 import { recordModerationAudit } from '../services/safeConnect.service.js';
 import { blockUser, createSafetyReport, getBlockBlocker, unblockUser } from '../services/safety.service.js';
 
@@ -144,6 +146,15 @@ safeConnectRouter.post('/demo-session', async (req, res, next) => {
 
 safeConnectRouter.use(requireAuth);
 
+safeConnectRouter.get('/moderation-status', async (_req, res, next) => {
+  try {
+    const health = await checkMdebertaServiceHealth();
+    res.status(200).json({ success: true, ...health });
+  } catch (err) {
+    next(err);
+  }
+});
+
 safeConnectRouter.get('/conversations', async (req, res, next) => {
   try {
     const items = await listConversations(req.user!.id);
@@ -193,6 +204,10 @@ safeConnectRouter.get(
         recipientId: data.conversation.peer?.id ?? '',
         content: m.body,
         moderationStatus: m.moderationStatus,
+        moderationCategory: m.moderationCategory,
+        moderationSeverity: m.moderationSeverity,
+        moderationConfidence: m.moderationConfidence,
+        moderationModel: m.moderationModel,
         moderationReason: m.moderationReason,
         appealStatus: m.incidents?.[0]?.status ?? null,
         delivered: m.delivered,
@@ -239,6 +254,10 @@ safeConnectRouter.post(
             recipientId: result.peerId ?? '',
             content: result.message.body,
             moderationStatus: result.message.moderationStatus,
+            moderationCategory: result.message.moderationCategory,
+            moderationSeverity: result.message.moderationSeverity,
+            moderationConfidence: result.message.moderationConfidence,
+            moderationModel: result.message.moderationModel,
             moderationReason: result.message.moderationReason,
             delivered: result.message.delivered,
             linkScans: result.linkScans,
@@ -250,12 +269,54 @@ safeConnectRouter.post(
       res.status(result.outcome === 'WARNING' ? 200 : 201).json({
         success: true,
         outcome: result.outcome,
+        category: result.category,
+        severity: result.severity,
+        confidence: result.confidence,
+        serviceUnavailable: result.serviceUnavailable,
+        urgent: result.urgent ?? false,
+        temporaryRestrictionApplied: result.temporaryRestrictionApplied,
         profileBlocked: result.profileBlocked,
         reportedToAdmin: result.reportedToAdmin,
         reason: result.reason,
         linkScans: result.linkScans,
         attachment: result.attachment,
         message: formattedMessage,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+safeConnectRouter.post(
+  '/messages/:messageId/retry-moderation',
+  messagingRateLimiter,
+  requireCsrf,
+  validateRequest({ params: msgParamsSchema }),
+  async (req, res, next) => {
+    try {
+      const messageId = paramStr(req.params.messageId);
+      const retried = await retryPendingModerationMessage(req.user!.id, messageId);
+      res.status(200).json({
+        success: true,
+        ...retried,
+        message: {
+          id: retried.message.id,
+          conversationId: retried.message.conversationId,
+          senderId: retried.message.senderId,
+          recipientId: retried.peerId ?? '',
+          content: retried.message.body,
+          moderationStatus: retried.message.moderationStatus,
+          moderationCategory: retried.message.moderationCategory,
+          moderationSeverity: retried.message.moderationSeverity,
+          moderationConfidence: retried.message.moderationConfidence,
+          moderationModel: retried.message.moderationModel,
+          moderationReason: retried.message.moderationReason,
+          delivered: retried.message.delivered,
+          linkScans: [],
+          attachment: null,
+          createdAt: retried.message.createdAt.toISOString(),
+        },
       });
     } catch (err) {
       next(err);

@@ -3,6 +3,7 @@ export type RegistrationStatus =
   | 'ASSESSMENT_PENDING'
   | 'ASSESSMENT_IN_PROGRESS'
   | 'ASSESSMENT_COMPLETED'
+  | 'TAB_VIOLATION_LOCKED'
   | 'COMPLETED';
 
 export type CameraStatus =
@@ -209,6 +210,23 @@ export const registrationApi = {
       student: Record<string, unknown>;
     }>(`/api/registration/sessions/${encodeURIComponent(sessionId)}/complete`, {
       method: 'POST',
+    }),
+
+  autoEndSession: (
+    sessionId: string,
+    payload: {
+      reason?: string;
+      answersByAssessmentId?: Record<string, Record<string, number>>;
+    }
+  ) =>
+    apiJson<{
+      autoEnded: boolean;
+      locked?: boolean;
+      sessionStatus: RegistrationSession['status'];
+      assessments: AssessmentItem[];
+    }>(`/api/registration/sessions/${encodeURIComponent(sessionId)}/auto-end`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
     }),
 
   login: (email: string, password: string, portalRole?: 'STUDENT' | 'ADMIN') =>

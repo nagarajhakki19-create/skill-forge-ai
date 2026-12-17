@@ -11,6 +11,7 @@ import {
   submitStudentEventExplanation,
 } from '../services/integrity.service.js';
 import {
+  autoEndAssessmentSession,
   completeRegistrationSession,
   createRegistrationSession,
   getRegistrationSessionBundle,
@@ -53,6 +54,15 @@ const cameraSchema = z
 const answersSchema = z
   .object({
     answers: z.record(z.string(), z.number().int().min(0).max(10)),
+  })
+  .strict();
+
+const autoEndBodySchema = z
+  .object({
+    reason: z.string().trim().max(240).optional(),
+    answersByAssessmentId: z
+      .record(z.string(), z.record(z.string(), z.number().int().min(0).max(10)))
+      .optional(),
   })
   .strict();
 
@@ -175,6 +185,27 @@ registrationRouter.post(
         paramStr(req.params.sessionId),
         paramStr(req.params.assessmentId),
         req.body.answers
+      );
+      res.status(200).json({
+        success: true,
+        ...result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+registrationRouter.post(
+  '/sessions/:sessionId/auto-end',
+  validateRequest({ params: sessionIdParams, body: autoEndBodySchema }),
+  async (req, res, next) => {
+    try {
+      const result = await autoEndAssessmentSession(
+        paramStr(req.params.sessionId),
+        req.body.reason ||
+          'Assessment automatically ended because another browser tab was opened during the test.',
+        req.body.answersByAssessmentId
       );
       res.status(200).json({
         success: true,

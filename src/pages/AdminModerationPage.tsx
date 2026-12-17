@@ -15,6 +15,7 @@ import {
   type AdminIntegritySessionDetail,
   type AdminIntegritySessionSummary,
   type IntegrityAuditLogItem,
+  type UserRestrictionItem,
   ModerationAuditLog,
   ModerationIncident,
   safeConnectApi,
@@ -101,6 +102,13 @@ export const AdminModerationPage: React.FC = () => {
 
   // SafeConnect moderation state
   const [incidents, setIncidents] = useState<ModerationIncident[]>([]);
+  const [urgentCount, setUrgentCount] = useState(0);
+  const [mlHealth, setMlHealth] = useState<{
+    available: boolean;
+    modelId: string;
+  } | null>(null);
+  const [restrictions, setRestrictions] = useState<UserRestrictionItem[]>([]);
+  const [incidentNotesById, setIncidentNotesById] = useState<Record<string, string>>({});
   const [auditLogs, setAuditLogs] = useState<ModerationAuditLog[]>([]);
 
   // Step 5 Assessment Integrity review state
@@ -134,13 +142,17 @@ export const AdminModerationPage: React.FC = () => {
       setLoading(true);
       setAuthError(null);
       try {
-        const [incRes, logRes, intRes, intLogRes] = await Promise.all([
+        const [incRes, logRes, restRes, intRes, intLogRes] = await Promise.all([
           safeConnectApi.getAdminIncidents(token),
           safeConnectApi.getAdminAuditLogs(token),
+          safeConnectApi.getAdminRestrictions(token),
           safeConnectApi.getAdminIntegritySummary(token),
           safeConnectApi.getAdminIntegrityAuditLogs(token),
         ]);
         setIncidents(incRes.incidents);
+        setUrgentCount(incRes.urgentCount ?? 0);
+        setMlHealth(incRes.mlServiceHealth ?? null);
+        setRestrictions(restRes.restrictions ?? []);
         setAuditLogs(logRes.logs);
         setIntegritySessions(intRes.data.sessions);
         setIntegrityAuditLogs(intLogRes.data.logs);
@@ -196,20 +208,60 @@ export const AdminModerationPage: React.FC = () => {
 
   const handleDecision = async (
     incidentId: string,
-    decision: 'APPROVE_RELEASE' | 'KEEP_BLOCKED'
+    decision:
+      | 'APPROVE_RELEASE'
+      | 'KEEP_BLOCKED'
+      | 'MARK_REVIEWED'
+      | 'DISMISS_FALSE_POSITIVE'
+      | 'CONFIRM_VIOLATION'
   ) => {
     try {
+      const customNote = incidentNotesById[incidentId]?.trim();
+      const defaultNotes: Record<string, string> = {
+        APPROVE_RELEASE: 'Moderator approved & released to recipient inbox.',
+        DISMISS_FALSE_POSITIVE: 'Moderator dismissed false positive and released message.',
+        MARK_REVIEWED: 'Moderator marked incident reviewed.',
+        CONFIRM_VIOLATION: 'Moderator confirmed violation.',
+        KEEP_BLOCKED: 'Moderator confirmed block.',
+      };
       await safeConnectApi.decideIncident(
         adminToken,
         incidentId,
         decision,
-        decision === 'APPROVE_RELEASE'
-          ? 'Moderator approved & released to recipient inbox.'
-          : 'Moderator confirmed block.'
+        customNote || defaultNotes[decision]
       );
       await loadData(adminToken);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Action failed.');
+    }
+  };
+
+  const handleTemporaryRestrict = async (
+    userId: string,
+    incidentId: string,
+    durationHours: number
+  ) => {
+    try {
+      const customNote = incidentNotesById[incidentId]?.trim();
+      await safeConnectApi.applyTemporaryRestriction(adminToken, userId, {
+        restrictionType: 'MESSAGING_SUSPENDED',
+        reason:
+          customNote ||
+          `Authorized ${durationHours}h temporary messaging restriction applied from incident ${incidentId}.`,
+        durationHours,
+      });
+      await loadData(adminToken);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to apply temporary restriction.');
+    }
+  };
+
+  const handleRevokeRestriction = async (restrictionId: string) => {
+    try {
+      await safeConnectApi.revokeRestriction(adminToken, restrictionId);
+      await loadData(adminToken);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to lift restriction.');
     }
   };
 
@@ -355,6 +407,27 @@ export const AdminModerationPage: React.FC = () => {
             </form>
           </Card>
         ) : activeTab === 'moderation' ? (
+          <div className="space-y-5">
+            {(urgentCount > 0 || mlHealth) && (
+              <div className="rounded-lg bg-surface-container border border-outline-variant p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  {urgentCount > 0 && (
+                    <Badge variant="error" dot>
+                      {urgentCount} Urgent Violent-Threat Incident{urgentCount > 1 ? 's' : ''} Pending Review
+                    </Badge>
+                  )}
+                  <Badge variant={mlHealth?.available ? 'success' : 'warning'}>
+                    {mlHealth?.available
+                      ? `AI Moderation Active: ${mlHealth.modelId}`
+                      : 'AI Moderation Service Offline (Fail-Closed Mode)'}
+                  </Badge>
+                </div>
+                <span className="font-mono text-[11px] text-on-surface-variant">
+                  Incident-scoped evidence only · Zero permanent auto-bans on single predictions
+                </span>
+              </div>
+            )}
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <section className="lg:col-span-7 space-y-4">
               <div className="flex items-center justify-between">
@@ -381,7 +454,12 @@ export const AdminModerationPage: React.FC = () => {
                 incidents.map((inc) => (
                   <Card key={inc.id} variant="elevated" className="space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {inc.urgent && (
+                          <Badge variant="error" dot>
+                            URGENT
+                          </Badge>
+                        )}
                         <Badge
                           variant={
                             inc.severity === 'CRITICAL' || inc.severity === 'HIGH'
@@ -391,14 +469,19 @@ export const AdminModerationPage: React.FC = () => {
                         >
                           {inc.severity}
                         </Badge>
-                        <Badge variant="neutral">{inc.category}</Badge>
+                        <Badge variant="neutral">{inc.ml_category || inc.category}</Badge>
+                        {typeof inc.detection_confidence === 'number' && (
+                          <span className="font-mono text-[11px] text-cyan">
+                            conf {Math.round(inc.detection_confidence * 100)}%
+                          </span>
+                        )}
                         <Badge
                           variant={
-                            inc.status === 'RELEASED'
+                            inc.status === 'RELEASED' || inc.status === 'DISMISSED'
                               ? 'success'
                               : inc.status === 'CONFIRMED_BLOCK'
-                              ? 'error'
-                              : 'primary'
+                                ? 'error'
+                                : 'primary'
                           }
                         >
                           {inc.status}
@@ -409,7 +492,17 @@ export const AdminModerationPage: React.FC = () => {
                       </span>
                     </div>
 
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px] text-on-surface-variant">
+                      <div>Incident ID: {inc.id}</div>
+                      <div>Conversation Ref: {inc.conversation_id}</div>
+                      <div>Sender Ref: {inc.reported_user_id}</div>
+                      <div>Recipient Ref: {inc.recipient_id ?? 'N/A'}</div>
+                    </div>
+
                     <div className="rounded bg-surface-container-low border border-outline-variant p-3 font-body text-body-sm text-on-surface">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant block mb-1">
+                        Restricted Evidence Snippet
+                      </span>
                       {inc.evidence_preview}
                     </div>
 
@@ -419,50 +512,125 @@ export const AdminModerationPage: React.FC = () => {
                       </div>
                     )}
 
-                    {(inc.status === 'OPEN' || inc.status === 'APPEALED') && (
-                      <div className="flex flex-wrap gap-2 pt-1">
+                    {inc.review_notes && (
+                      <p className="font-body text-body-sm text-on-surface-variant">
+                        <strong>Admin Note:</strong> {inc.review_notes}
+                      </p>
+                    )}
+
+                    <div className="space-y-2 pt-1 border-t border-outline-variant/60">
+                      <input
+                        type="text"
+                        value={incidentNotesById[inc.id] ?? ''}
+                        onChange={(e) =>
+                          setIncidentNotesById((prev) => ({ ...prev, [inc.id]: e.target.value }))
+                        }
+                        placeholder="Administrative review notes (saved to audit log)..."
+                        className="w-full rounded bg-surface border border-outline-variant px-3 py-1.5 text-body-sm text-on-surface placeholder:text-outline focus:border-cyan focus:outline-none"
+                      />
+                      <div className="flex flex-wrap gap-2">
+                        {(inc.status === 'OPEN' || inc.status === 'APPEALED') && (
+                          <>
+                            <Button
+                              variant="primary"
+                              icon="check_circle"
+                              onClick={() => handleDecision(inc.id, 'DISMISS_FALSE_POSITIVE')}
+                            >
+                              Dismiss False Positive
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              icon="fact_check"
+                              onClick={() => handleDecision(inc.id, 'MARK_REVIEWED')}
+                            >
+                              Mark Reviewed
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              icon="block"
+                              onClick={() => handleDecision(inc.id, 'CONFIRM_VIOLATION')}
+                            >
+                              Confirm Violation
+                            </Button>
+                          </>
+                        )}
                         <Button
-                          variant="primary"
-                          icon="check_circle"
-                          onClick={() => handleDecision(inc.id, 'APPROVE_RELEASE')}
+                          variant="tertiary"
+                          icon="timer"
+                          onClick={() => handleTemporaryRestrict(inc.reported_user_id, inc.id, 24)}
                         >
-                          Approve &amp; Release Message
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          icon="block"
-                          onClick={() => handleDecision(inc.id, 'KEEP_BLOCKED')}
-                        >
-                          Keep Blocked
+                          Temp Restrict (24h)
                         </Button>
                       </div>
-                    )}
+                    </div>
                   </Card>
                 ))
               )}
             </section>
 
-            <section className="lg:col-span-5 space-y-4">
-              <h2 className="font-headline text-title-lg text-on-surface">Moderator Audit Log</h2>
-              <Card variant="elevated" className="space-y-3 max-h-[600px] overflow-y-auto">
-                {auditLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="pb-3 border-b border-outline-variant last:border-b-0 last:pb-0"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-label-sm text-cyan">{log.action}</span>
-                      <span className="font-mono text-[11px] text-on-surface-variant">
-                        {new Date(log.created_at).toLocaleTimeString()}
-                      </span>
-                    </div>
-                    <p className="font-body text-body-sm text-on-surface-variant mt-1">
-                      {log.details}
+            <section className="lg:col-span-5 space-y-5">
+              <div className="space-y-3">
+                <h2 className="font-headline text-title-lg text-on-surface">
+                  Active Temporary Restrictions ({restrictions.length})
+                </h2>
+                <Card variant="elevated" className="space-y-3 max-h-[240px] overflow-y-auto">
+                  {restrictions.length === 0 ? (
+                    <p className="font-body text-body-sm text-on-surface-variant">
+                      No active messaging restrictions.
                     </p>
-                  </div>
-                ))}
-              </Card>
+                  ) : (
+                    restrictions.map((r) => (
+                      <div
+                        key={r.id}
+                        className="pb-2.5 border-b border-outline-variant last:border-b-0 last:pb-0 flex items-start justify-between gap-2"
+                      >
+                        <div className="text-body-sm">
+                          <div className="font-mono text-label-sm text-warning">
+                            {r.user?.name || r.userId} · {r.restrictionType}
+                          </div>
+                          <div className="text-on-surface-variant text-[12px]">{r.reason}</div>
+                          <div className="font-mono text-[11px] text-on-surface-variant">
+                            {r.expiresAt
+                              ? `Expires: ${new Date(r.expiresAt).toLocaleString()}`
+                              : 'Manual Review Required'}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRevokeRestriction(r.id)}
+                          className="px-2 py-1 rounded bg-surface-container border border-outline-variant hover:border-cyan font-label text-label-sm text-cyan shrink-0"
+                        >
+                          Lift
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </Card>
+              </div>
+
+              <div className="space-y-3">
+                <h2 className="font-headline text-title-lg text-on-surface">Moderator Audit Log</h2>
+                <Card variant="elevated" className="space-y-3 max-h-[380px] overflow-y-auto">
+                  {auditLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="pb-3 border-b border-outline-variant last:border-b-0 last:pb-0"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-label-sm text-cyan">{log.action}</span>
+                        <span className="font-mono text-[11px] text-on-surface-variant">
+                          {new Date(log.created_at).toLocaleTimeString()}
+                        </span>
+                      </div>
+                      <p className="font-body text-body-sm text-on-surface-variant mt-1">
+                        {log.details}
+                      </p>
+                    </div>
+                  ))}
+                </Card>
+              </div>
             </section>
+          </div>
           </div>
         ) : (
           <div className="space-y-6">

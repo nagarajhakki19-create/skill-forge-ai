@@ -1,6 +1,7 @@
 import {
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
 } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
@@ -22,6 +23,7 @@ export type RegistrationStatus =
   | 'ASSESSMENT_PENDING'
   | 'ASSESSMENT_IN_PROGRESS'
   | 'ASSESSMENT_COMPLETED'
+  | 'TAB_VIOLATION_LOCKED'
   | 'COMPLETED';
 
 export type CameraStatus =
@@ -266,6 +268,11 @@ export async function saveAssessmentProgress(
   if (!assessment) {
     throw new NotFoundError('Assessment not found for this registration session');
   }
+  if (assessment.session.status === 'TAB_VIOLATION_LOCKED') {
+    throw new ForbiddenError(
+      'Assessment session is locked because another browser tab was opened during the test.'
+    );
+  }
   if (assessment.status === 'SUBMITTED') {
     throw new BadRequestError('Submitted assessments cannot be modified');
   }
@@ -313,6 +320,11 @@ export async function submitDomainAssessment(
   });
   if (!assessment) {
     throw new NotFoundError('Assessment not found for this registration session');
+  }
+  if (assessment.session.status === 'TAB_VIOLATION_LOCKED') {
+    throw new ForbiddenError(
+      'Assessment session is locked because another browser tab was opened during the test.'
+    );
   }
   if (assessment.status === 'SUBMITTED') {
     throw new BadRequestError('This domain assessment has already been submitted');
@@ -404,6 +416,112 @@ export async function submitDomainAssessment(
   };
 }
 
+export async function autoEndAssessmentSession(
+  sessionId: string,
+  reason: string,
+  answersByAssessmentId?: Record<string, Record<string, number>>
+) {
+  const session = await prisma.registrationSession.findUnique({
+    where: { id: sessionId },
+    include: {
+      assessments: { orderBy: { createdAt: 'asc' } },
+    },
+  });
+  if (!session) {
+    throw new NotFoundError('Registration session not found');
+  }
+  if (session.status === 'TAB_VIOLATION_LOCKED') {
+    const bundle = formatSessionBundle(session, session.assessments);
+    return {
+      ok: true,
+      autoEnded: true,
+      locked: true,
+      sessionStatus: 'TAB_VIOLATION_LOCKED' as RegistrationStatus,
+      assessments: bundle.assessments,
+    };
+  }
+  if (session.status === 'COMPLETED' || session.status === 'ASSESSMENT_COMPLETED') {
+    const bundle = formatSessionBundle(session, session.assessments);
+    return {
+      ok: true,
+      autoEnded: true,
+      locked: false,
+      sessionStatus: session.status as RegistrationStatus,
+      assessments: bundle.assessments,
+    };
+  }
+
+  const submittedAt = new Date();
+
+  await prisma.$transaction(async (tx) => {
+    for (const assessment of session.assessments) {
+      if (assessment.status === 'SUBMITTED') continue;
+
+      const questions = parseQuestions(assessment.questionsJson);
+      const savedAnswers = parseAnswers(assessment.answersJson);
+      const clientAnswers = answersByAssessmentId?.[assessment.id] ?? {};
+      const mergedAnswers = { ...savedAnswers, ...clientAnswers };
+
+      const cleanAnswers: Record<string, number> = {};
+      let score = 0;
+
+      for (const q of questions) {
+        const chosen = mergedAnswers[q.id];
+        if (
+          typeof chosen === 'number' &&
+          Number.isInteger(chosen) &&
+          chosen >= 0 &&
+          chosen < q.options.length
+        ) {
+          cleanAnswers[q.id] = chosen;
+          if (chosen === q.correctIndex) {
+            score += 1;
+          }
+        }
+      }
+
+      const maxScore = Math.max(1, questions.length);
+      const percentage = Math.round((score / maxScore) * 100);
+
+      await tx.registrationAssessment.update({
+        where: { id: assessment.id },
+        data: {
+          answersJson: JSON.stringify(cleanAnswers),
+          status: 'SUBMITTED',
+          score,
+          maxScore,
+          percentage,
+          submittedAt,
+        },
+      });
+    }
+
+    await tx.registrationSession.update({
+      where: { id: sessionId },
+      data: { status: 'TAB_VIOLATION_LOCKED' },
+    });
+  });
+
+  await recordIntegrityEvent({
+    assessmentSessionId: sessionId,
+    eventType: 'ASSESSMENT_TAB_HIDDEN',
+    description:
+      reason ||
+      'Assessment terminated and dashboard access locked because another browser tab was opened during the test.',
+    metadata: { visibilityState: 'hidden', reason: 'tab_switch_auto_end_locked' },
+    serverTrusted: true,
+  });
+
+  const updated = await getRegistrationSessionBundle(sessionId);
+  return {
+    ok: true,
+    autoEnded: true,
+    locked: true,
+    sessionStatus: updated.session.status,
+    assessments: updated.assessments,
+  };
+}
+
 export async function completeRegistrationSession(
   sessionId: string,
   meta: { ipAddress?: string; userAgent?: string }
@@ -414,6 +532,11 @@ export async function completeRegistrationSession(
   });
   if (!session) {
     throw new NotFoundError('Registration session not found');
+  }
+  if (session.status === 'TAB_VIOLATION_LOCKED') {
+    throw new ForbiddenError(
+      'Student Dashboard access and account activation are locked because another browser tab was opened during the mandatory assessment.'
+    );
   }
   if (session.status === 'COMPLETED' && session.activatedUserId) {
     throw new ConflictError('Registration has already been completed for this session');
@@ -547,6 +670,56 @@ export async function completeRegistrationSession(
 
     return createdUser;
   });
+
+  if (process.env.NODE_ENV !== 'test') {
+    try {
+      const starterMentors = await prisma.user.findMany({
+        where: {
+          email: {
+            in: [
+              'ananya.sharma.mentor@skillforge.edu',
+              'rohan.kulkarni.mentor@skillforge.edu',
+            ],
+          },
+          registrationStatus: 'COMPLETED',
+        },
+        select: { id: true, name: true },
+      });
+
+      for (const mentor of starterMentors) {
+        const connection = await prisma.connection.create({
+          data: {
+            requesterId: mentor.id,
+            receiverId: user.id,
+            status: 'ACCEPTED',
+            message: 'Welcome to SkillForge AI! Connected automatically to help you get started.',
+            respondedAt: new Date(),
+          },
+          select: { id: true },
+        });
+        await prisma.conversation.create({
+          data: {
+            relationshipType: 'CONNECTION',
+            connectionId: connection.id,
+            lastMessageAt: new Date(),
+            participants: {
+              create: [{ userId: mentor.id }, { userId: user.id }],
+            },
+            messages: {
+              create: {
+                senderId: mentor.id,
+                body: `Hi ${user.name}! Welcome to SkillForge AI. Feel free to message me here about projects or mentorship.`,
+                moderationStatus: 'SAFE',
+                delivered: true,
+              },
+            },
+          },
+        });
+      }
+    } catch {
+      // Non-fatal starter connection seeding should never fail registration.
+    }
+  }
 
   return {
     status: 'COMPLETED' as const,

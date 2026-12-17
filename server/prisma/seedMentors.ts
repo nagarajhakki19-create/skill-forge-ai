@@ -174,7 +174,293 @@ const DEMO_MENTORS: MentorSeedSpec[] = [
       },
     ],
   },
+  {
+    name: 'Arjun Nair',
+    email: 'arjun.nair.mentor@skillforge.edu',
+    college: 'IIIT Bangalore',
+    department: 'Artificial Intelligence',
+    academicYear: 'Graduate Mentor',
+    bio: 'NLP & safety researcher mentoring students on multilingual Transformers, mDeBERTa evaluation, and reproducible ML pipelines.',
+    interests: ['Multilingual NLP', 'Safety Classifiers', 'PyTorch'],
+    mentoringTopics: ['mDeBERTa Fine-Tuning', 'Dataset Curation', 'ML Evaluation'],
+    preferredCategories: ['AI & Data', 'Backend'],
+    skills: [
+      { name: 'Python', proficiencyLevel: 'ADVANCED' },
+      { name: 'PyTorch', proficiencyLevel: 'ADVANCED' },
+      { name: 'LLM Agents', proficiencyLevel: 'ADVANCED' },
+      { name: 'FastAPI', proficiencyLevel: 'INTERMEDIATE' },
+    ],
+    learningGoals: ['Rust', 'TypeScript'],
+    projects: [
+      {
+        title: 'IndicGuard Moderation Eval',
+        description: 'Benchmark suite for multilingual English, Hindi, and Kannada student safety models.',
+        technologies: ['Python', 'PyTorch', 'FastAPI'],
+        repositoryUrl: 'https://github.com/skillforge-mentors/indicguard-eval',
+      },
+    ],
+  },
+  {
+    name: 'Priya Menon',
+    email: 'priya.menon.mentor@skillforge.edu',
+    college: 'BMS College of Engineering',
+    department: 'Information Science',
+    academicYear: 'Alumni Mentor',
+    bio: 'Frontend platform engineer helping students master accessible React state machines, Tailwind design tokens, and testing discipline.',
+    interests: ['Frontend Architecture', 'Accessibility', 'TypeScript'],
+    mentoringTopics: ['React Performance', 'Tailwind CSS', 'Component Testing'],
+    preferredCategories: ['Frontend', 'Design'],
+    skills: [
+      { name: 'React', proficiencyLevel: 'ADVANCED' },
+      { name: 'TypeScript', proficiencyLevel: 'ADVANCED' },
+      { name: 'Tailwind CSS', proficiencyLevel: 'ADVANCED' },
+      { name: 'Design Systems', proficiencyLevel: 'INTERMEDIATE' },
+    ],
+    learningGoals: ['Node.js', 'Product Strategy'],
+    projects: [
+      {
+        title: 'A11yKit Component Sandbox',
+        description: 'WCAG-verified interactive form and dashboard kit built with React and TypeScript.',
+        technologies: ['React', 'TypeScript', 'Tailwind CSS'],
+        repositoryUrl: 'https://github.com/skillforge-mentors/a11ykit-sandbox',
+      },
+    ],
+  },
+  {
+    name: 'Siddharth Rao',
+    email: 'siddharth.rao.mentor@skillforge.edu',
+    college: 'MS Ramaiah Institute of Technology',
+    department: 'Computer Science',
+    academicYear: 'Senior Mentor',
+    bio: 'Backend & security engineer mentoring teams on Node.js APIs, schema modeling, rate limiting, and audit-safe persistence.',
+    interests: ['API Security', 'Node.js', 'SQL Optimization'],
+    mentoringTopics: ['Express & Prisma', 'RBAC & Audit Logs', 'System Reliability'],
+    preferredCategories: ['Backend', 'Web & Systems'],
+    skills: [
+      { name: 'Node.js', proficiencyLevel: 'ADVANCED' },
+      { name: 'TypeScript', proficiencyLevel: 'ADVANCED' },
+      { name: 'SQL', proficiencyLevel: 'ADVANCED' },
+      { name: 'Rust', proficiencyLevel: 'INTERMEDIATE' },
+    ],
+    learningGoals: ['PyTorch', 'LLM Agents'],
+    projects: [
+      {
+        title: 'GuardRail Express Starter',
+        description: 'Production-ready Express and Prisma template with Zod validation and audit logging.',
+        technologies: ['Node.js', 'TypeScript', 'SQL'],
+        repositoryUrl: 'https://github.com/skillforge-mentors/guardrail-starter',
+      },
+    ],
+  },
 ];
+
+const DEMO_PEER_MEMBERS: MentorSeedSpec[] = [
+  {
+    name: 'Neha Kulkarni',
+    email: 'neha.kulkarni.peer@skillforge.edu',
+    college: 'GM Institute of Technology',
+    department: 'Computer Science',
+    academicYear: '3rd Year',
+    bio: 'Building full-stack React & Node.js campus apps and looking for teammates for smart-education hackathons.',
+    interests: ['Hackathons', 'React', 'UI Engineering'],
+    mentoringTopics: [],
+    preferredCategories: ['Frontend', 'Backend'],
+    skills: [
+      { name: 'React', proficiencyLevel: 'INTERMEDIATE' },
+      { name: 'TypeScript', proficiencyLevel: 'INTERMEDIATE' },
+      { name: 'Tailwind CSS', proficiencyLevel: 'ADVANCED' },
+    ],
+    learningGoals: ['Node.js', 'SQL'],
+    projects: [
+      {
+        title: 'Campus Event Radar',
+        description: 'Responsive campus workshop discovery feed with bookmarking and calendar export.',
+        technologies: ['React', 'Tailwind CSS', 'TypeScript'],
+        repositoryUrl: 'https://github.com/skillforge-peers/campus-radar',
+      },
+    ],
+  },
+  {
+    name: 'Aditya Joshi',
+    email: 'aditya.joshi.peer@skillforge.edu',
+    college: 'KLE Technological University',
+    department: 'Electronics & Communication',
+    academicYear: '3rd Year',
+    bio: 'Exploring Python automation, FastAPI microservices, and embedded telemetry dashboards.',
+    interests: ['Python', 'FastAPI', 'Telemetry'],
+    mentoringTopics: [],
+    preferredCategories: ['AI & Data', 'Backend'],
+    skills: [
+      { name: 'Python', proficiencyLevel: 'ADVANCED' },
+      { name: 'FastAPI', proficiencyLevel: 'INTERMEDIATE' },
+      { name: 'SQL', proficiencyLevel: 'INTERMEDIATE' },
+    ],
+    learningGoals: ['PyTorch', 'React'],
+    projects: [
+      {
+        title: 'Lab Sensor Streamer',
+        description: 'FastAPI endpoint collector logging real-time lab bench voltage readings.',
+        technologies: ['Python', 'FastAPI', 'SQL'],
+        repositoryUrl: 'https://github.com/skillforge-peers/lab-sensor-streamer',
+      },
+    ],
+  },
+  {
+    name: 'Tanvi Hegde',
+    email: 'tanvi.hegde.peer@skillforge.edu',
+    college: 'RV College of Engineering',
+    department: 'Information Science',
+    academicYear: '2nd Year',
+    bio: 'Product design & Figma enthusiast collaborating with backend engineers to ship student productivity tools.',
+    interests: ['Figma', 'Design Systems', 'Product Discovery'],
+    mentoringTopics: [],
+    preferredCategories: ['Design', 'Product'],
+    skills: [
+      { name: 'Figma', proficiencyLevel: 'ADVANCED' },
+      { name: 'Design Systems', proficiencyLevel: 'INTERMEDIATE' },
+      { name: 'Product Strategy', proficiencyLevel: 'INTERMEDIATE' },
+    ],
+    learningGoals: ['React', 'Tailwind CSS'],
+    projects: [
+      {
+        title: 'StudySprint UI Kit',
+        description: 'Accessible Pomodoro and study-group mobile wireframes built in Figma.',
+        technologies: ['Figma', 'Design Systems'],
+        repositoryUrl: 'https://github.com/skillforge-peers/studysprint-uikit',
+      },
+    ],
+  },
+  {
+    name: 'Karthik Shetty',
+    email: 'karthik.shetty.peer@skillforge.edu',
+    college: 'NITK Surathkal',
+    department: 'Computer Science',
+    academicYear: '4th Year',
+    bio: 'Systems & ML builder interested in Rust tooling, LLM agent evaluation, and peer code reviews.',
+    interests: ['Systems Programming', 'LLM Agents', 'Rust'],
+    mentoringTopics: [],
+    preferredCategories: ['Web & Systems', 'AI & Data'],
+    skills: [
+      { name: 'Rust', proficiencyLevel: 'INTERMEDIATE' },
+      { name: 'Python', proficiencyLevel: 'ADVANCED' },
+      { name: 'LLM Agents', proficiencyLevel: 'INTERMEDIATE' },
+    ],
+    learningGoals: ['TypeScript', 'Node.js'],
+    projects: [
+      {
+        title: 'PromptBench CLI',
+        description: 'Lightweight Python runner for grading rubric consistency across LLM evaluators.',
+        technologies: ['Python', 'LLM Agents', 'SQL'],
+        repositoryUrl: 'https://github.com/skillforge-peers/promptbench-cli',
+      },
+    ],
+  },
+];
+
+async function upsertSeedMember(
+  client: PrismaClient,
+  spec: MentorSeedSpec,
+  openToMentoring: boolean,
+  skillIdByName: Map<string, string>,
+  defaultPasswordHash: string
+): Promise<boolean> {
+  const existing = await client.user.findUnique({
+    where: { email: spec.email },
+    select: { id: true },
+  });
+
+  if (existing) {
+    await client.matchPreference.upsert({
+      where: { userId: existing.id },
+      update: {
+        openToMentoring,
+        isDiscoverable: true,
+        mentoringTopics: JSON.stringify(spec.mentoringTopics),
+        preferredCategories: JSON.stringify(spec.preferredCategories),
+      },
+      create: {
+        userId: existing.id,
+        openToMentoring,
+        isDiscoverable: true,
+        mentoringTopics: JSON.stringify(spec.mentoringTopics),
+        preferredCategories: JSON.stringify(spec.preferredCategories),
+      },
+    });
+    for (const goalName of spec.learningGoals) {
+      const skillId = skillIdByName.get(goalName);
+      if (!skillId) continue;
+      await client.learningGoal.upsert({
+        where: { userId_skillId: { userId: existing.id, skillId } },
+        update: {},
+        create: { userId: existing.id, skillId, targetLevel: 'INTERMEDIATE' },
+      });
+    }
+    return false;
+  }
+
+  const goalCreates = spec.learningGoals
+    .map((goalName) => {
+      const skillId = skillIdByName.get(goalName);
+      if (!skillId) return null;
+      return { skillId, targetLevel: 'INTERMEDIATE' };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  const skillCreates = spec.skills
+    .map((s) => {
+      const skillId = skillIdByName.get(s.name);
+      if (!skillId) return null;
+      return {
+        skillId,
+        proficiencyLevel: s.proficiencyLevel,
+        skillType: 'KNOWN',
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  await client.user.create({
+    data: {
+      name: spec.name,
+      email: spec.email,
+      passwordHash: defaultPasswordHash,
+      role: 'STUDENT',
+      registrationStatus: 'COMPLETED',
+      academicYear: spec.academicYear,
+      profile: {
+        create: {
+          college: spec.college,
+          department: spec.department,
+          bio: spec.bio,
+          interests: JSON.stringify(spec.interests),
+          profileVisibility: 'PUBLIC',
+        },
+      },
+      matchPreference: {
+        create: {
+          isDiscoverable: true,
+          openToMentoring,
+          mentoringTopics: JSON.stringify(spec.mentoringTopics),
+          preferredCategories: JSON.stringify(spec.preferredCategories),
+        },
+      },
+      userSkills: {
+        create: skillCreates,
+      },
+      learningGoals: {
+        create: goalCreates,
+      },
+      portfolioProjects: {
+        create: spec.projects.map((proj) => ({
+          title: proj.title,
+          description: proj.description,
+          technologies: JSON.stringify(proj.technologies),
+          repositoryUrl: proj.repositoryUrl,
+        })),
+      },
+    },
+  });
+  return true;
+}
 
 export async function seedMentors(client: PrismaClient = prisma) {
   await seedSkills(client);
@@ -186,105 +472,18 @@ export async function seedMentors(client: PrismaClient = prisma) {
   let createdCount = 0;
 
   for (const spec of DEMO_MENTORS) {
-    const existing = await client.user.findUnique({
-      where: { email: spec.email },
-      select: { id: true },
-    });
-
-    if (existing) {
-      await client.matchPreference.upsert({
-        where: { userId: existing.id },
-        update: {
-          openToMentoring: true,
-          isDiscoverable: true,
-          mentoringTopics: JSON.stringify(spec.mentoringTopics),
-          preferredCategories: JSON.stringify(spec.preferredCategories),
-        },
-        create: {
-          userId: existing.id,
-          openToMentoring: true,
-          isDiscoverable: true,
-          mentoringTopics: JSON.stringify(spec.mentoringTopics),
-          preferredCategories: JSON.stringify(spec.preferredCategories),
-        },
-      });
-      for (const goalName of spec.learningGoals) {
-        const skillId = skillIdByName.get(goalName);
-        if (!skillId) continue;
-        await client.learningGoal.upsert({
-          where: { userId_skillId: { userId: existing.id, skillId } },
-          update: {},
-          create: { userId: existing.id, skillId, targetLevel: 'INTERMEDIATE' },
-        });
-      }
-      continue;
+    if (await upsertSeedMember(client, spec, true, skillIdByName, defaultPasswordHash)) {
+      createdCount += 1;
     }
-
-    const goalCreates = spec.learningGoals
-      .map((goalName) => {
-        const skillId = skillIdByName.get(goalName);
-        if (!skillId) return null;
-        return { skillId, targetLevel: 'INTERMEDIATE' };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
-
-    const skillCreates = spec.skills
-      .map((s) => {
-        const skillId = skillIdByName.get(s.name);
-        if (!skillId) return null;
-        return {
-          skillId,
-          proficiencyLevel: s.proficiencyLevel,
-          skillType: 'KNOWN',
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
-
-    await client.user.create({
-      data: {
-        name: spec.name,
-        email: spec.email,
-        passwordHash: defaultPasswordHash,
-        role: 'STUDENT',
-        registrationStatus: 'COMPLETED',
-        academicYear: spec.academicYear,
-        profile: {
-          create: {
-            college: spec.college,
-            department: spec.department,
-            bio: spec.bio,
-            interests: JSON.stringify(spec.interests),
-            profileVisibility: 'PUBLIC',
-          },
-        },
-        matchPreference: {
-          create: {
-            isDiscoverable: true,
-            openToMentoring: true,
-            mentoringTopics: JSON.stringify(spec.mentoringTopics),
-            preferredCategories: JSON.stringify(spec.preferredCategories),
-          },
-        },
-        userSkills: {
-          create: skillCreates,
-        },
-        learningGoals: {
-          create: goalCreates,
-        },
-        portfolioProjects: {
-          create: spec.projects.map((proj) => ({
-            title: proj.title,
-            description: proj.description,
-            technologies: JSON.stringify(proj.technologies),
-            repositoryUrl: proj.repositoryUrl,
-          })),
-        },
-      },
-    });
-    createdCount += 1;
   }
 
-  return { totalSpecs: DEMO_MENTORS.length, createdCount };
+  for (const spec of DEMO_PEER_MEMBERS) {
+    if (await upsertSeedMember(client, spec, false, skillIdByName, defaultPasswordHash)) {
+      createdCount += 1;
+    }
+  }
+
+  return { totalSpecs: DEMO_MENTORS.length + DEMO_PEER_MEMBERS.length, createdCount };
 }
 
 async function ensureAcceptedConnection(
@@ -368,51 +567,112 @@ async function ensureConversationWithWelcome(
 
 export async function seedMessagingPeers(client: PrismaClient = prisma) {
   const mentorEmails = new Set(DEMO_MENTORS.map((m) => m.email));
+  const peerMemberEmails = new Set(DEMO_PEER_MEMBERS.map((p) => p.email));
   const allStudents = await client.user.findMany({
     where: { role: 'STUDENT', registrationStatus: 'COMPLETED' },
     select: { id: true, name: true, email: true },
   });
 
   const mentors = allStudents.filter((u) => mentorEmails.has(u.email));
-  const peers = allStudents.filter((u) => !mentorEmails.has(u.email));
+  const seededPeerMembers = allStudents.filter((u) => peerMemberEmails.has(u.email));
+  const activeStudents = allStudents.filter(
+    (u) => !mentorEmails.has(u.email) && !peerMemberEmails.has(u.email)
+  );
 
   let connectionsEnsured = 0;
   let conversationsCreated = 0;
+  let mentorshipsCreated = 0;
 
-  // Connect existing student accounts with each other + open a conversation
-  for (let i = 0; i < peers.length; i += 1) {
-    for (let j = i + 1; j < peers.length; j += 1) {
-      const connId = await ensureAcceptedConnection(client, peers[i].id, peers[j].id);
+  for (let i = 0; i < activeStudents.length; i += 1) {
+    const student = activeStudents[i];
+
+    // Connect active students with each other + open a conversation
+    for (let j = i + 1; j < activeStudents.length; j += 1) {
+      const connId = await ensureAcceptedConnection(client, student.id, activeStudents[j].id);
       connectionsEnsured += 1;
       const created = await ensureConversationWithWelcome(
         client,
-        peers[j].id,
-        peers[i].id,
+        activeStudents[j].id,
+        student.id,
         connId,
-        `Hi ${peers[i].name}! Excited to collaborate and exchange skills on SkillForge AI.`
+        `Hi ${student.name}! Excited to collaborate and exchange skills on SkillForge AI.`
       );
       if (created) conversationsCreated += 1;
     }
 
-    // Connect each student with all 5 seeded mentors; start threads with the first 2 so the rest appear under Start New Chat
-    for (let mIdx = 0; mIdx < mentors.length; mIdx += 1) {
+    // Connect each active student with the first 2 seeded peer members (leaving the rest discoverable in Suggested)
+    for (let pIdx = 0; pIdx < Math.min(2, seededPeerMembers.length); pIdx += 1) {
+      const peerMember = seededPeerMembers[pIdx];
+      const connId = await ensureAcceptedConnection(client, student.id, peerMember.id);
+      connectionsEnsured += 1;
+      if (pIdx === 0) {
+        const created = await ensureConversationWithWelcome(
+          client,
+          peerMember.id,
+          student.id,
+          connId,
+          `Hey ${student.name}! Would love to team up for projects and share notes here.`
+        );
+        if (created) conversationsCreated += 1;
+      }
+    }
+
+    // Connect each active student with the first 5 seeded mentors (leaving newer mentors discoverable in Suggested & Mentorship)
+    for (let mIdx = 0; mIdx < Math.min(5, mentors.length); mIdx += 1) {
       const mentor = mentors[mIdx];
-      const connId = await ensureAcceptedConnection(client, peers[i].id, mentor.id);
+      const connId = await ensureAcceptedConnection(client, student.id, mentor.id);
       connectionsEnsured += 1;
       if (mIdx < 2) {
         const created = await ensureConversationWithWelcome(
           client,
           mentor.id,
-          peers[i].id,
+          student.id,
           connId,
-          `Hello ${peers[i].name}! Feel free to message me here if you want guidance or project feedback.`
+          `Hello ${student.name}! Feel free to message me here if you want guidance or project feedback.`
         );
         if (created) conversationsCreated += 1;
       }
     }
+
+    // Ensure starter mentorship records if the student has none yet
+    const existingMentorshipCount = await client.mentorship.count({
+      where: { menteeId: student.id },
+    });
+    if (existingMentorshipCount === 0 && mentors.length >= 2) {
+      await client.mentorship.create({
+        data: {
+          menteeId: student.id,
+          mentorId: mentors[0].id,
+          topic: 'Full-Stack & Portfolio Review',
+          learningSummary: 'Weekly code review and architecture feedback for SkillForge campus projects.',
+          preferredMethod: 'ONLINE_CALL',
+          status: 'ACTIVE',
+          respondedAt: new Date(),
+          goals: {
+            create: {
+              authorId: student.id,
+              title: 'Ship end-to-end project milestone & clean API tests',
+              description: 'Review PR structure, schema design, and TypeScript rigor.',
+              status: 'IN_PROGRESS',
+            },
+          },
+        },
+      });
+      await client.mentorship.create({
+        data: {
+          menteeId: student.id,
+          mentorId: mentors[1].id,
+          topic: 'System Design & Peer Architecture',
+          learningSummary: 'Guidance on API modularity and production deployment readiness.',
+          preferredMethod: 'ASYNC_REVIEW',
+          status: 'PENDING',
+        },
+      });
+      mentorshipsCreated += 2;
+    }
   }
 
-  return { connectionsEnsured, conversationsCreated };
+  return { connectionsEnsured, conversationsCreated, mentorshipsCreated };
 }
 
 const isMain = process.argv[1]?.endsWith('seedMentors.ts');
@@ -421,7 +681,7 @@ if (isMain) {
     .then(async (summary) => {
       const msgSummary = await seedMessagingPeers();
       console.log(
-        `Seeded ${summary.createdCount} new mentors (${summary.totalSpecs} mentor profiles ensured), ${msgSummary.connectionsEnsured} connections, ${msgSummary.conversationsCreated} new conversations.`
+        `Seeded ${summary.createdCount} new profiles (${summary.totalSpecs} mentors & peers ensured), ${msgSummary.connectionsEnsured} connections, ${msgSummary.conversationsCreated} new conversations, ${msgSummary.mentorshipsCreated} new mentorships.`
       );
       await prisma.$disconnect();
     })

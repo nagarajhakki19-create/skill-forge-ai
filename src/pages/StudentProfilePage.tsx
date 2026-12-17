@@ -425,7 +425,7 @@ export const StudentProfilePage: React.FC = () => {
           <>
             {/* Profile Header Card */}
             <section className="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
-              <div className="h-32 md:h-40 bg-gradient-to-r from-primary-container via-surface-container-high to-secondary-container border-b border-outline-variant relative px-6 py-4 flex items-start justify-end">
+              <div className="h-24 md:h-28 bg-gradient-to-r from-primary-container via-surface-container-high to-secondary-container border-b border-outline-variant relative z-0 px-6 py-4 flex items-start justify-end">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/90 border border-outline-variant">
                   <span className="w-2 h-2 rounded-full bg-cyan" />
                   <span className="font-label text-label-sm text-on-surface">
@@ -434,13 +434,13 @@ export const StudentProfilePage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="px-6 pb-6">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-10 mb-5">
-                  <div className="flex items-end gap-4">
-                    <div className="w-20 h-20 rounded-xl bg-primary border-4 border-surface-container text-on-primary flex items-center justify-center font-display text-headline-md">
+              <div className="relative z-10 px-6 pt-4 pb-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="relative z-10 -mt-10 md:-mt-12 shrink-0 w-20 h-20 rounded-xl bg-primary border-4 border-surface-container text-on-primary flex items-center justify-center font-display text-headline-md shadow-md">
                       {getInitials(bundle.user.name)}
                     </div>
-                    <div className="pt-10 md:pt-0">
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <h1 className="font-headline text-headline-lg text-on-surface">
                           {bundle.user.name}

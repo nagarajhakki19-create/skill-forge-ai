@@ -6,3 +6,11 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+ml/.venv/
+ml/hf_cache/
+ml/artifacts/**/*.bin
+ml/artifacts/**/*.safetensors
+ml/artifacts/**/*.pt
+ml/artifacts/**/*.model
+__pycache__/
+*.pyc

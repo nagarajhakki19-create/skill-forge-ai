@@ -341,18 +341,22 @@ model ConversationParticipant {
 }
 
 model Message {
-  id               String   @id @default(cuid())
-  conversationId   String
-  senderId         String
-  body             String
-  moderationStatus String   @default("SAFE") // SAFE | WARNING | BLOCKED | PENDING_REVIEW
-  moderationReason String?
-  delivered        Boolean  @default(true)
-  linkScansJson    String   @default("[]")
-  attachmentJson   String?
-  clientNonce      String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                   String   @id @default(cuid())
+  conversationId       String
+  senderId             String
+  body                 String
+  moderationStatus     String   @default("SAFE") // SAFE | WARNING | BLOCKED | PENDING_REVIEW | PENDING_MODERATION | URGENT_REVIEW
+  moderationCategory   String   @default("SAFE")
+  moderationSeverity   String   @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  moderationConfidence Float?
+  moderationModel      String?
+  moderationReason     String?
+  delivered            Boolean  @default(true)
+  linkScansJson        String   @default("[]")
+  attachmentJson       String?
+  clientNonce          String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   conversation Conversation         @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User                 @relation(fields: [senderId], references: [id], onDelete: Cascade)
@@ -448,21 +452,26 @@ model RegistrationAssessment {
 }
 
 model ModerationIncident {
-  id              String    @id @default(cuid())
-  messageId       String?
-  conversationId  String
-  reporterId      String?
-  reportedUserId  String
-  category        String    // HARASSMENT | THREAT | SPAM | MALICIOUS_LINK | QUARANTINED_FILE | USER_REPORT | PII
-  severity        String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
-  status          String    @default("OPEN") // OPEN | APPEALED | RELEASED | CONFIRMED_BLOCK
-  evidencePreview String
-  appealNote      String?
-  reviewedById    String?
-  reviewNotes     String?
-  reviewedAt      DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id                  String    @id @default(cuid())
+  messageId           String?
+  conversationId      String
+  reporterId          String?
+  recipientId         String?
+  reportedUserId      String
+  category            String    // HARASSMENT | THREAT | TARGETED_ABUSE | VIOLENT_THREAT | PROFANITY | UNCERTAIN | SPAM | MALICIOUS_LINK | QUARANTINED_FILE | USER_REPORT | PII
+  mlCategory          String?
+  severity            String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  detectionConfidence Float?
+  urgent              Boolean   @default(false)
+  acknowledgedByAdmin Boolean   @default(false)
+  status              String    @default("OPEN") // OPEN | APPEALED | RELEASED | CONFIRMED_BLOCK | REVIEWED | DISMISSED
+  evidencePreview     String
+  appealNote          String?
+  reviewedById        String?
+  reviewNotes         String?
+  reviewedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   message      Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)

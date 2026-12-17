@@ -4,6 +4,7 @@ import { NotFoundError } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf, requireRole } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validate.js';
+import { checkMdebertaServiceHealth } from '../services/mdebertaClient.service.js';
 import { recordModerationAudit } from '../services/safeConnect.service.js';
 
 function paramStr(raw: string | string[]): string {
@@ -15,7 +16,13 @@ const userParamsSchema = z.object({ id: z.string().min(1) });
 
 const decisionBodySchema = z
   .object({
-    decision: z.enum(['APPROVE_RELEASE', 'KEEP_BLOCKED']),
+    decision: z.enum([
+      'APPROVE_RELEASE',
+      'KEEP_BLOCKED',
+      'MARK_REVIEWED',
+      'DISMISS_FALSE_POSITIVE',
+      'CONFIRM_VIOLATION',
+    ]),
     notes: z.string().trim().max(1000).default(''),
   })
   .strict();
@@ -24,6 +31,7 @@ const restrictBodySchema = z
   .object({
     restrictionType: z.enum(['MESSAGING_SUSPENDED', 'ACCOUNT_RESTRICTED', 'WARNING_ISSUED']),
     reason: z.string().trim().min(3).max(500),
+    durationHours: z.coerce.number().min(0.25).max(720).default(24),
   })
   .strict();
 
@@ -35,12 +43,18 @@ function formatIncident(row: {
   messageId: string | null;
   conversationId: string;
   reporterId: string | null;
+  recipientId: string | null;
   reportedUserId: string;
   category: string;
+  mlCategory: string | null;
   severity: string;
+  detectionConfidence: number | null;
+  urgent: boolean;
+  acknowledgedByAdmin: boolean;
   status: string;
   evidencePreview: string;
   appealNote: string | null;
+  reviewNotes: string | null;
   reviewedById: string | null;
   reviewedAt: Date | null;
   createdAt: Date;
@@ -50,12 +64,18 @@ function formatIncident(row: {
     message_id: row.messageId,
     conversation_id: row.conversationId,
     reporter_id: row.reporterId ?? 'SYSTEM',
+    recipient_id: row.recipientId,
     reported_user_id: row.reportedUserId,
     category: row.category,
+    ml_category: row.mlCategory ?? row.category,
     severity: row.severity,
+    detection_confidence: row.detectionConfidence,
+    urgent: row.urgent,
+    acknowledged_by_admin: row.acknowledgedByAdmin,
     status: row.status,
     evidence_preview: row.evidencePreview,
     appeal_note: row.appealNote,
+    review_notes: row.reviewNotes,
     reviewed_by: row.reviewedById,
     reviewed_at: row.reviewedAt ? row.reviewedAt.toISOString() : null,
     created_at: row.createdAt.toISOString(),
@@ -64,12 +84,20 @@ function formatIncident(row: {
 
 adminModerationRouter.get('/incidents', async (_req, res, next) => {
   try {
-    const rows = await prisma.moderationIncident.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
+    const [rows, mlHealth] = await Promise.all([
+      prisma.moderationIncident.findMany({
+        orderBy: [{ urgent: 'desc' }, { createdAt: 'desc' }],
+        take: 100,
+      }),
+      checkMdebertaServiceHealth(),
+    ]);
+    const urgentCount = rows.filter(
+      (r) => (r.urgent || r.severity === 'CRITICAL') && r.status === 'OPEN'
+    ).length;
     res.status(200).json({
       success: true,
+      urgentCount,
+      mlServiceHealth: mlHealth,
       incidents: rows.map(formatIncident),
     });
   } catch (err) {
@@ -140,27 +168,38 @@ adminModerationRouter.post(
         throw new NotFoundError('Moderation incident not found');
       }
 
+      const decision = req.body.decision;
+      const isRelease =
+        decision === 'APPROVE_RELEASE' || decision === 'DISMISS_FALSE_POSITIVE';
+      const isReviewOnly = decision === 'MARK_REVIEWED';
       const nextStatus =
-        req.body.decision === 'APPROVE_RELEASE' ? 'RELEASED' : 'CONFIRMED_BLOCK';
+        decision === 'APPROVE_RELEASE'
+          ? 'RELEASED'
+          : decision === 'DISMISS_FALSE_POSITIVE'
+            ? 'DISMISSED'
+            : decision === 'MARK_REVIEWED'
+              ? 'REVIEWED'
+              : 'CONFIRMED_BLOCK';
 
       await prisma.$transaction(async (tx) => {
         await tx.moderationIncident.update({
           where: { id: incidentId },
           data: {
             status: nextStatus,
+            acknowledgedByAdmin: true,
             reviewedById: req.user!.id,
             reviewNotes: req.body.notes || null,
             reviewedAt: new Date(),
           },
         });
 
-        if (incident.messageId) {
-          if (req.body.decision === 'APPROVE_RELEASE') {
+        if (incident.messageId && !isReviewOnly) {
+          if (isRelease) {
             await tx.message.update({
               where: { id: incident.messageId },
               data: {
                 moderationStatus: 'SAFE',
-                moderationReason: 'Released by moderator review',
+                moderationReason: req.body.notes || 'Released / dismissed false positive by moderator review',
                 delivered: true,
               },
             });
@@ -176,6 +215,14 @@ adminModerationRouter.post(
               },
               data: { active: false },
             });
+            if (incident.recipientId) {
+              await tx.userBlock.deleteMany({
+                where: {
+                  blockerId: incident.recipientId,
+                  blockedId: incident.reportedUserId,
+                },
+              });
+            }
           } else {
             await tx.message.update({
               where: { id: incident.messageId },
@@ -296,6 +343,7 @@ adminModerationRouter.post(
         throw new NotFoundError('Target user not found');
       }
 
+      const expiresAt = new Date(Date.now() + req.body.durationHours * 3600 * 1000);
       const restriction = await prisma.userRestriction.create({
         data: {
           userId: targetUserId,
@@ -303,6 +351,7 @@ adminModerationRouter.post(
           restrictionType: req.body.restrictionType,
           reason: req.body.reason,
           active: true,
+          expiresAt,
         },
       });
 
@@ -311,10 +360,39 @@ adminModerationRouter.post(
         actorRole: req.user!.role,
         action: `USER_RESTRICTED_${req.body.restrictionType}`,
         targetId: targetUserId,
-        details: req.body.reason,
+        details: `${req.body.reason} (duration=${req.body.durationHours}h, expires=${expiresAt.toISOString()})`,
       });
 
       res.status(201).json({ success: true, restriction });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+adminModerationRouter.post(
+  '/restrictions/:id/revoke',
+  requireCsrf,
+  validateRequest({ params: userParamsSchema }),
+  async (req, res, next) => {
+    try {
+      const restrictionId = paramStr(req.params.id);
+      const existing = await prisma.userRestriction.findUnique({ where: { id: restrictionId } });
+      if (!existing) {
+        throw new NotFoundError('Restriction not found');
+      }
+      const updated = await prisma.userRestriction.update({
+        where: { id: restrictionId },
+        data: { active: false },
+      });
+      await recordModerationAudit({
+        actorId: req.user!.id,
+        actorRole: req.user!.role,
+        action: 'USER_RESTRICTION_REVOKED',
+        targetId: existing.userId,
+        details: `Admin lifted restriction ${restrictionId}`,
+      });
+      res.status(200).json({ success: true, restriction: updated });
     } catch (err) {
       next(err);
     }

@@ -26,6 +26,10 @@ export interface ChatMessage {
   recipientId: string;
   content: string;
   moderationStatus: 'SAFE' | 'WARNING' | 'BLOCKED' | 'PENDING_REVIEW';
+  moderationCategory?: string;
+  moderationSeverity?: string;
+  moderationConfidence?: number | null;
+  moderationModel?: string | null;
   moderationReason: string | null;
   appealStatus?: string | null;
   delivered: boolean;
@@ -54,15 +58,32 @@ export interface ModerationIncident {
   message_id: string | null;
   conversation_id: string;
   reporter_id: string;
+  recipient_id?: string | null;
   reported_user_id: string;
   category: string;
+  ml_category?: string | null;
   severity: string;
+  detection_confidence?: number | null;
+  urgent?: boolean;
+  acknowledged_by_admin?: boolean;
   status: string;
   evidence_preview: string;
   appeal_note: string | null;
+  review_notes?: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
   created_at: string;
+}
+
+export interface UserRestrictionItem {
+  id: string;
+  userId: string;
+  restrictionType: string;
+  reason: string;
+  active: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+  user?: { id: string; name: string; email: string };
 }
 
 export interface ModerationAuditLog {
@@ -191,6 +212,14 @@ export const safeConnectApi = {
       messages: ChatMessage[];
     }>(`/api/messaging/conversations/${encodeURIComponent(conversationId)}/messages`),
 
+  getModerationStatus: () =>
+    authFetch<{
+      available: boolean;
+      modelLoaded: boolean;
+      modelId: string;
+      error: string | null;
+    }>('/api/messaging/moderation-status'),
+
   sendMessage: (
     conversationId: string,
     payload: {
@@ -202,6 +231,12 @@ export const safeConnectApi = {
   ) =>
     authFetch<{
       outcome: 'SAFE' | 'WARNING' | 'BLOCKED' | 'PENDING_REVIEW';
+      category?: string;
+      severity?: string;
+      confidence?: number | null;
+      serviceUnavailable?: boolean;
+      urgent?: boolean;
+      temporaryRestrictionApplied?: boolean;
       profileBlocked?: boolean;
       reportedToAdmin?: boolean;
       reason?: string;
@@ -209,6 +244,16 @@ export const safeConnectApi = {
     }>(`/api/messaging/conversations/${encodeURIComponent(conversationId)}/messages`, {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+
+  retryMessageModeration: (messageId: string) =>
+    authFetch<{
+      outcome: 'SAFE' | 'WARNING' | 'BLOCKED' | 'PENDING_REVIEW';
+      serviceUnavailable: boolean;
+      reason?: string;
+      message: ChatMessage;
+    }>(`/api/messaging/messages/${encodeURIComponent(messageId)}/retry-moderation`, {
+      method: 'POST',
     }),
 
   reportConversation: (conversationId: string, reason: string, messageId?: string) =>
@@ -242,12 +287,21 @@ export const safeConnectApi = {
     ),
 
   getAdminIncidents: (adminToken: string) =>
-    authFetch<{ incidents: ModerationIncident[] }>('/api/admin/moderation/incidents', {}, adminToken),
+    authFetch<{
+      urgentCount?: number;
+      mlServiceHealth?: { available: boolean; modelLoaded: boolean; modelId: string; error: string | null };
+      incidents: ModerationIncident[];
+    }>('/api/admin/moderation/incidents', {}, adminToken),
 
   decideIncident: (
     adminToken: string,
     incidentId: string,
-    decision: 'APPROVE_RELEASE' | 'KEEP_BLOCKED',
+    decision:
+      | 'APPROVE_RELEASE'
+      | 'KEEP_BLOCKED'
+      | 'MARK_REVIEWED'
+      | 'DISMISS_FALSE_POSITIVE'
+      | 'CONFIRM_VIOLATION',
     notes: string
   ) =>
     authFetch<{ ok: boolean; status: string }>(
@@ -256,6 +310,38 @@ export const safeConnectApi = {
         method: 'POST',
         body: JSON.stringify({ decision, notes }),
       },
+      adminToken
+    ),
+
+  getAdminRestrictions: (adminToken: string) =>
+    authFetch<{ restrictions: UserRestrictionItem[] }>(
+      '/api/admin/moderation/restrictions',
+      {},
+      adminToken
+    ),
+
+  applyTemporaryRestriction: (
+    adminToken: string,
+    userId: string,
+    payload: {
+      restrictionType: 'MESSAGING_SUSPENDED' | 'ACCOUNT_RESTRICTED' | 'WARNING_ISSUED';
+      reason: string;
+      durationHours: number;
+    }
+  ) =>
+    authFetch<{ restriction: UserRestrictionItem }>(
+      `/api/admin/moderation/users/${encodeURIComponent(userId)}/restrict`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      adminToken
+    ),
+
+  revokeRestriction: (adminToken: string, restrictionId: string) =>
+    authFetch<{ restriction: UserRestrictionItem }>(
+      `/api/admin/moderation/restrictions/${encodeURIComponent(restrictionId)}/revoke`,
+      { method: 'POST' },
       adminToken
     ),
 

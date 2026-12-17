@@ -177,5 +177,36 @@ describe('Module B & C — Backend Integrity API, Privacy & Admin Review', () =>
       .send({ reviewStatus: 'DISMISSED', reviewerNotes: 'Benign dual-monitor glance.' });
     assert.equal(revRes.status, 200);
     assert.equal(revRes.body.data.event.reviewStatus, 'DISMISSED');
+
+    // Auto-end session on tab switch locks session & blocks dashboard / account activation
+    const firstQId = (
+      await request(app).get(`/api/registration/sessions/${sessionId}`)
+    ).body.assessments[0].questions[0].id as string;
+    const autoEndRes = await request(app)
+      .post(`/api/registration/sessions/${sessionId}/auto-end`)
+      .send({
+        reason: 'Switched to another browser tab during test.',
+        answersByAssessmentId: {
+          [assessmentId]: { [firstQId]: 0 },
+        },
+      });
+    assert.equal(autoEndRes.status, 200);
+    assert.equal(autoEndRes.body.autoEnded, true);
+    assert.equal(autoEndRes.body.locked, true);
+    assert.equal(autoEndRes.body.sessionStatus, 'TAB_VIOLATION_LOCKED');
+    assert.equal(autoEndRes.body.assessments[0].status, 'SUBMITTED');
+
+    // Completing registration & accessing dashboard MUST be blocked (403 Forbidden)
+    const completeBlockedRes = await request(app).post(
+      `/api/registration/sessions/${sessionId}/complete`
+    );
+    assert.equal(completeBlockedRes.status, 403);
+
+    const dashBlockedRes = await request(app)
+      .get('/api/student/dashboard-access')
+      .set('x-registration-session-id', sessionId);
+    assert.equal(dashBlockedRes.status, 403);
+    assert.equal(dashBlockedRes.body.allowed, false);
+    assert.equal(dashBlockedRes.body.locked, true);
   });
 });

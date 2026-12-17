@@ -275,6 +275,10 @@ export async function getConversationMessages(
       senderId: true,
       body: true,
       moderationStatus: true,
+      moderationCategory: true,
+      moderationSeverity: true,
+      moderationConfidence: true,
+      moderationModel: true,
       moderationReason: true,
       delivered: true,
       linkScansJson: true,
@@ -349,26 +353,44 @@ export async function sendSafeConnectMessage(params: {
     throw new BadRequestError('Message cannot be empty');
   }
 
+  const recentContextRows = await prisma.message.findMany({
+    where: { conversationId, delivered: true },
+    orderBy: { createdAt: 'desc' },
+    take: 3,
+    select: { body: true },
+  });
+  const contextMessages = recentContextRows.reverse().map((r) => r.body);
+
   const decision = await moderateMessage({
     senderId: userId,
     conversationId,
     content: rawBody,
     attachment,
+    contextMessages,
   });
 
   if (decision.outcome === 'WARNING' && !confirmWarning) {
     return {
       outcome: 'WARNING' as const,
+      category: decision.mlLabel,
+      severity: decision.severity,
+      confidence: decision.confidence,
+      serviceUnavailable: false,
       reason: decision.reason ?? 'Please review this message before sending.',
       linkScans: decision.linkScans,
       attachment: decision.attachment,
       profileBlocked: false,
       reportedToAdmin: false,
+      temporaryRestrictionApplied: false,
     };
   }
 
   const delivered = decision.outcome === 'SAFE' || decision.outcome === 'WARNING';
   const now = new Date();
+  const restrictionExpiresAt =
+    decision.temporaryRestrictionHours && decision.temporaryRestrictionHours > 0
+      ? new Date(now.getTime() + decision.temporaryRestrictionHours * 3600 * 1000)
+      : null;
 
   const result = await prisma.$transaction(async (tx) => {
     const msg = await tx.message.create({
@@ -377,6 +399,10 @@ export async function sendSafeConnectMessage(params: {
         senderId: userId,
         body: sanitized || `[Attachment: ${attachment?.name ?? 'file'}]`,
         moderationStatus: decision.outcome,
+        moderationCategory: decision.mlLabel,
+        moderationSeverity: decision.severity,
+        moderationConfidence: decision.confidence,
+        moderationModel: decision.modelId,
         moderationReason: decision.reason,
         delivered,
         linkScansJson: JSON.stringify(decision.linkScans),
@@ -389,6 +415,10 @@ export async function sendSafeConnectMessage(params: {
         senderId: true,
         body: true,
         moderationStatus: true,
+        moderationCategory: true,
+        moderationSeverity: true,
+        moderationConfidence: true,
+        moderationModel: true,
         moderationReason: true,
         delivered: true,
         linkScansJson: true,
@@ -417,9 +447,13 @@ export async function sendSafeConnectMessage(params: {
           messageId: msg.id,
           conversationId,
           reporterId: null,
+          recipientId: peer.userId,
           reportedUserId: userId,
           category: decision.category,
+          mlCategory: decision.mlLabel,
           severity: decision.severity,
+          detectionConfidence: decision.confidence,
+          urgent: decision.urgent,
           status: 'OPEN',
           evidencePreview: sanitized.slice(0, 180),
         },
@@ -429,9 +463,11 @@ export async function sendSafeConnectMessage(params: {
         data: {
           actorId: userId,
           actorRole: 'SYSTEM_MODERATION',
-          action: `AUTO_${decision.outcome}_${decision.category}`,
+          action: decision.urgent
+            ? `URGENT_${decision.outcome}_${decision.mlLabel}`
+            : `AUTO_${decision.outcome}_${decision.mlLabel}`,
           targetId: incident.id,
-          details: decision.reason ?? 'Automated SafeConnect moderation trigger',
+          details: `${decision.reason ?? 'Automated SafeConnect moderation trigger'} (confidence=${decision.confidence ?? 'n/a'})`,
         },
       });
     }
@@ -441,21 +477,24 @@ export async function sendSafeConnectMessage(params: {
         where: {
           blockerId_blockedId: { blockerId: peer.userId, blockedId: userId },
         },
-        update: { reason: decision.reason ?? 'Auto-blocked by SafeConnect policy' },
+        update: { reason: decision.reason ?? 'Auto-blocked by SafeConnect safety policy' },
         create: {
           blockerId: peer.userId,
           blockedId: userId,
-          reason: decision.reason ?? 'Auto-blocked by SafeConnect policy',
+          reason: decision.reason ?? 'Auto-blocked by SafeConnect safety policy',
         },
       });
+    }
 
+    if (restrictionExpiresAt) {
       await tx.userRestriction.create({
         data: {
           userId,
           restrictedById: userId,
           restrictionType: 'MESSAGING_SUSPENDED',
-          reason: decision.reason ?? 'Automated threat/abuse protection',
+          reason: decision.reason ?? 'Temporary messaging restriction pending human review',
           active: true,
+          expiresAt: restrictionExpiresAt,
         },
       });
     }
@@ -463,18 +502,24 @@ export async function sendSafeConnectMessage(params: {
     return msg;
   });
 
-  if (decision.autoBlockProfile) {
+  if (decision.autoBlockProfile || restrictionExpiresAt) {
     await recordModerationAudit({
       actorId: userId,
       actorRole: 'SYSTEM_MODERATION',
-      action: 'AUTO_BLOCK_PROFILE',
+      action: restrictionExpiresAt ? 'TEMP_MESSAGING_RESTRICTION' : 'AUTO_BLOCK_THREAD',
       targetId: userId,
-      details: `Auto-blocked messaging between ${userId} and ${peer.userId} due to ${decision.category}`,
+      details: `Applied safeguard for ${userId} in conversation ${conversationId} (${decision.mlLabel}, expires=${restrictionExpiresAt?.toISOString() ?? 'thread-only'})`,
     });
   }
 
   return {
     outcome: decision.outcome,
+    category: decision.mlLabel,
+    severity: decision.severity,
+    confidence: decision.confidence,
+    serviceUnavailable: decision.serviceUnavailable,
+    urgent: decision.urgent,
+    temporaryRestrictionApplied: Boolean(restrictionExpiresAt),
     reason: decision.reason ?? undefined,
     profileBlocked: decision.autoBlockProfile,
     reportedToAdmin: decision.reportToAdmin,
@@ -482,6 +527,121 @@ export async function sendSafeConnectMessage(params: {
     attachment: decision.attachment,
     peerId: peer.userId,
     message: result,
+  };
+}
+
+export async function retryPendingModerationMessage(userId: string, messageId: string) {
+  const existing = await prisma.message.findUnique({
+    where: { id: messageId },
+    include: {
+      conversation: {
+        include: { participants: true },
+      },
+      sender: { select: { id: true, name: true } },
+    },
+  });
+
+  if (!existing) {
+    throw new NotFoundError('Message not found');
+  }
+  if (existing.senderId !== userId) {
+    throw new ForbiddenError('Only the sender can retry moderation for this message');
+  }
+  if (existing.delivered) {
+    throw new BadRequestError('This message has already been delivered');
+  }
+  if (existing.moderationCategory !== 'MODERATION_UNAVAILABLE') {
+    throw new BadRequestError('Only messages held due to moderation unavailability can be retried automatically');
+  }
+
+  const peer = existing.conversation.participants.find((p) => p.userId !== userId);
+  if (!peer) {
+    throw new BadRequestError('Conversation peer not found');
+  }
+
+  const decision = await moderateMessage({
+    senderId: userId,
+    conversationId: existing.conversationId,
+    content: existing.body,
+  });
+
+  if (decision.serviceUnavailable) {
+    return {
+      outcome: 'PENDING_REVIEW' as const,
+      serviceUnavailable: true,
+      reason: decision.reason,
+      message: existing,
+    };
+  }
+
+  const delivered = decision.outcome === 'SAFE';
+  const now = new Date();
+  const updated = await prisma.$transaction(async (tx) => {
+    const msg = await tx.message.update({
+      where: { id: existing.id },
+      data: {
+        moderationStatus: decision.outcome,
+        moderationCategory: decision.mlLabel,
+        moderationSeverity: decision.severity,
+        moderationConfidence: decision.confidence,
+        moderationModel: decision.modelId,
+        moderationReason: decision.reason,
+        delivered,
+      },
+      select: {
+        id: true,
+        conversationId: true,
+        senderId: true,
+        body: true,
+        moderationStatus: true,
+        moderationCategory: true,
+        moderationSeverity: true,
+        moderationConfidence: true,
+        moderationModel: true,
+        moderationReason: true,
+        delivered: true,
+        linkScansJson: true,
+        attachmentJson: true,
+        createdAt: true,
+        sender: { select: { id: true, name: true } },
+      },
+    });
+
+    if (delivered) {
+      await tx.conversation.update({
+        where: { id: existing.conversationId },
+        data: { lastMessageAt: now },
+      });
+    } else if (decision.reportToAdmin) {
+      await tx.moderationIncident.create({
+        data: {
+          messageId: msg.id,
+          conversationId: existing.conversationId,
+          recipientId: peer.userId,
+          reportedUserId: userId,
+          category: decision.category,
+          mlCategory: decision.mlLabel,
+          severity: decision.severity,
+          detectionConfidence: decision.confidence,
+          urgent: decision.urgent,
+          status: 'OPEN',
+          evidencePreview: existing.body.slice(0, 180),
+        },
+      });
+    }
+
+    return msg;
+  });
+
+  return {
+    outcome: decision.outcome,
+    category: decision.mlLabel,
+    severity: decision.severity,
+    confidence: decision.confidence,
+    serviceUnavailable: false,
+    reason: decision.reason ?? undefined,
+    peerId: peer.userId,
+    message: updated,
   };
 }
 

@@ -16,11 +16,15 @@ studentRouter.get('/dashboard-access', optionalAuth, async (req, res, next) => {
           select: { id: true, status: true },
         });
         if (regSession && regSession.status !== 'COMPLETED') {
+          const isTabLocked = regSession.status === 'TAB_VIOLATION_LOCKED';
           res.status(403).json({
             success: false,
             allowed: false,
+            locked: isTabLocked,
             redirectTo: '/register/assessment',
-            error: 'Complete all mandatory domain assessments before accessing your dashboard.',
+            error: isTabLocked
+              ? 'Student Dashboard access is locked: opening another browser tab ended your mandatory assessment.'
+              : 'Complete all mandatory domain assessments before accessing your dashboard.',
           });
           return;
         }
@@ -71,6 +75,24 @@ studentRouter.get('/dashboard-access', optionalAuth, async (req, res, next) => {
         allowed: false,
         redirectTo: '/register/assessment',
         error: 'Mandatory domain assessments must be completed before accessing dashboard.',
+      });
+      return;
+    }
+
+    const lockedSession = await prisma.registrationSession.findFirst({
+      where: {
+        OR: [{ activatedUserId: user.id }, { email: user.email }],
+        status: 'TAB_VIOLATION_LOCKED',
+      },
+      select: { id: true },
+    });
+    if (lockedSession) {
+      res.status(403).json({
+        success: false,
+        allowed: false,
+        locked: true,
+        redirectTo: '/register/assessment',
+        error: 'Student Dashboard access is locked due to a browser tab switch violation during assessment.',
       });
       return;
     }

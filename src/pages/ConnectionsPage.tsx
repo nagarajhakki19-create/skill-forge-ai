@@ -46,10 +46,11 @@ export const ConnectionsPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [connRes, reqRes, matchRes, blockRes] = await Promise.all([
+      const [connRes, reqRes, matchRes, mentorMatchRes, blockRes] = await Promise.all([
         apiService.connections.list(),
         apiService.connections.requests(),
         apiService.matches.list({ limit: 20 }),
+        apiService.matches.mentors({ limit: 20 }).catch(() => ({ matches: [] })),
         apiService.safety.listBlocks().catch(() => ({ blocks: [] })),
       ]);
       setConnections(connRes.connections);
@@ -62,7 +63,14 @@ export const ConnectionsPage: React.FC = () => {
         ...reqRes.received.map((r) => r.user.id),
         ...reqRes.sent.map((s) => s.user.id),
       ]);
-      setSuggested(matchRes.matches.filter((m) => !connectedOrPendingIds.has(m.userId)));
+      const seenSuggested = new Set<string>();
+      const mergedSuggested: MatchResultItem[] = [];
+      for (const m of [...matchRes.matches, ...mentorMatchRes.matches]) {
+        if (connectedOrPendingIds.has(m.userId) || seenSuggested.has(m.userId)) continue;
+        seenSuggested.add(m.userId);
+        mergedSuggested.push(m);
+      }
+      setSuggested(mergedSuggested);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to load connections.');
     } finally {
@@ -305,13 +313,30 @@ export const ConnectionsPage: React.FC = () => {
         {!loading && !error && activeTab === 'all' && (
           <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredConnections.length === 0 ? (
-              <div className="col-span-full p-10 rounded-xl bg-surface-container border border-outline-variant text-center">
-                <p className="font-headline text-title-md text-on-surface">
-                  No accepted connections yet
-                </p>
-                <p className="font-body text-body-sm text-on-surface-variant mt-1">
-                  Review incoming requests or check Suggested students to build your network.
-                </p>
+              <div className="col-span-full p-10 rounded-xl bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-3">
+                <div>
+                  <p className="font-headline text-title-md text-on-surface">
+                    No accepted connections yet
+                  </p>
+                  <p className="font-body text-body-sm text-on-surface-variant mt-1">
+                    Review incoming requests or browse Suggested students and mentors to build your network.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('suggested')}
+                    className="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-sm"
+                  >
+                    Browse Suggested ({suggested.length})
+                  </button>
+                  <Link
+                    to="/mentorship"
+                    className="px-4 py-2 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm"
+                  >
+                    Explore Mentors
+                  </Link>
+                </div>
               </div>
             ) : (
               filteredConnections.map((item) => (
